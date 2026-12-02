@@ -2,56 +2,177 @@
 <!DOCTYPE html>
 <html lang="az">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Musa Web</title>
-
-    <style>
-        body {
-            background: #101827;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 100px 20px;
-        }
-
-        h1 {
-            color: #38bdf8;
-            font-size: 50px;
-        }
-
-        p {
-            color: #cbd5e1;
-            font-size: 19px;
-        }
-
-        button {
-            background: #0284c7;
-            color: white;
-            padding: 15px 30px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 17px;
-        }
-
-        button:hover {
-            background: #0369a1;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MusaServer</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 320px;
+    box-shadow: 0 2px 12px #0001;
+}
+h1, h2 { text-align: center; }
+input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+#message { text-align: center; font-size: 14px; }
+#account { display: none; text-align: center; }
+</style>
 </head>
-
 <body>
 
-    <h1>Musa Web</h1>
+<div class="container">
+    <h1>MusaServer</h1>
 
-    <h2>Mənim ilk veb-saytım</h2>
+    <div id="auth">
+        <h2>Qeydiyyat</h2>
+        <form id="signup">
+            <input id="name" placeholder="Adın" required>
+            <input id="email" type="email" placeholder="E-poçt" required>
+            <input id="password" type="password"
+                   placeholder="Şifrə (ən azı 6 simvol)"
+                   minlength="6" required>
+            <button type="submit">Qeydiyyatdan keç</button>
+        </form>
 
-    <p>Bu sayt mənim şəxsi serverimdə işləyir!</p>
+        <hr>
 
-    <button onclick="alert('Salam, Musa!')">
-        Mənə klik et
-    </button>
+        <h2>Giriş</h2>
+        <form id="login">
+            <input id="loginEmail" type="email"
+                   placeholder="E-poçt" required>
+            <input id="loginPassword" type="password"
+                   placeholder="Şifrə" required>
+            <button type="submit">Daxil ol</button>
+        </form>
+    </div>
+
+    <div id="account">
+        <h2>Hesabım</h2>
+        <p id="userInfo"></p>
+        <button id="logout">Hesabdan çıx</button>
+    </div>
+
+    <p id="message"></p>
+</div>
+
+<script type="module">
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = 'https://mqjgttizhdqwuladftpv.supabase.co';
+sb_publishable_9HsUFCXFLCDbCrrd19_V6g_XhElkEpv
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const message = document.getElementById('message');
+
+function showMessage(text) {
+    message.textContent = text;
+}
+
+function showAccount(user) {
+    document.getElementById('auth').style.display = 'none';
+    document.getElementById('account').style.display = 'block';
+    document.getElementById('userInfo').textContent =
+        'Salam, ' + (user.user_metadata.full_name || user.email);
+}
+
+function showAuth() {
+    document.getElementById('auth').style.display = 'block';
+    document.getElementById('account').style.display = 'none';
+}
+
+document.getElementById('signup').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showMessage('Hesab yaradılır...');
+
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+            data: { full_name: name }
+        }
+    });
+
+    if (error) {
+        showMessage(error.message);
+    } else if (data.session) {
+        showMessage('Qeydiyyat uğurludur!');
+        showAccount(data.user);
+    } else {
+        showMessage('Hesab yaradıldı. E-poçt təsdiqi tələb oluna bilər.');
+    }
+});
+
+document.getElementById('login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showMessage('Giriş edilir...');
+
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        showMessage(error.message);
+    } else {
+        showMessage('Uğurla daxil oldun!');
+        showAccount(data.user);
+    }
+});
+
+document.getElementById('logout').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        showMessage(error.message);
+    } else {
+        showAuth();
+        showMessage('Hesabdan çıxdın.');
+    }
+});
+
+const { data } = await supabase.auth.getSession();
+
+if (data.session) {
+    showAccount(data.session.user);
+}
+</script>
 
 </body>
 </html>
