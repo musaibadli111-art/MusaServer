@@ -1,0 +1,19 @@
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <title>Musa Web Server</title>
+</head>
+<body>
+
+    <h1>Salam, dünya!</h1>
+
+    <h2>Mənim ilk veb-saytım</h2>
+
+    <p>Bu sayt mənim öz kompüterimdə işləyən serverdə yerləşir.</p>
+
+    <button>Salam, Musa!</button>
+
+</body>
+</html>
