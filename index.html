@@ -170,6 +170,15 @@
     .puzzle-tile.empty { background:rgba(255,255,255,.025); border:1px dashed rgba(151,177,225,.16); box-shadow:none; cursor:default; }
     .puzzle-help { color:var(--muted); font-size:12px; line-height:1.6; text-align:center; margin:13px auto 0; max-width:430px; }
 
+
+    .quiz-options { display:grid; gap:9px; margin:14px 0; }
+    .quiz-option { text-align:left; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.04); color:var(--text); }
+    .quiz-option:hover { border-color:rgba(91,157,255,.6); }
+    .quiz-option:disabled { opacity:.8; cursor:default; }
+    .quiz-option.correct { border-color:#39c98a; background:rgba(57,201,138,.12); }
+    .quiz-option.wrong { border-color:#ef6b78; background:rgba(239,107,120,.12); }
+    .quiz-feedback { min-height:24px; color:var(--muted); font-size:12px; margin:10px 0; }
+    .image-preview { display:block; max-width:min(100%,420px); max-height:280px; object-fit:contain; margin:14px 0; border-radius:12px; }
   </style>
 </head>
 <body>
@@ -232,7 +241,7 @@
         <h2>Hər şey bir məkanda. ✨</h2>
         <p>MusaServer-ə xoş gəlmisən! Burada gündəlik istifadə edə biləcəyin kiçik, sürətli və rahat alətlər toplanıb. İstədiyin aləti seç və istifadə etməyə başla.</p>
       </div>
-      <div class="section-head"><h2>Populyar alətlər</h2><span>Hazırda 7 alət mövcuddur</span></div>
+      <div class="section-head"><h2>Populyar alətlər</h2><span>Hazırda 9 alət mövcuddur</span></div>
       <div class="tool-grid">
         <article class="tool-card" data-tool="calculator"><div class="tool-icon">🧮</div><h3>Kalkulyator</h3><p>Sadə riyazi hesablamalar apar.</p></article>
         <article class="tool-card" data-tool="stopwatch"><div class="tool-icon">⏱️</div><h3>Saniyəölçən</h3><p>Vaxtı ölç, başlat və dayandır.</p></article>
@@ -241,6 +250,8 @@
         <article class="tool-card" data-tool="qrcode"><div class="tool-icon">▦</div><h3>QR generator</h3><p>Mətn və ya linkdən QR kod yarat.</p></article>
         <article class="tool-card" data-tool="password"><div class="tool-icon">🔐</div><h3>Şifrə generatoru</h3><p>Təsadüfi və güclü şifrə hazırla.</p></article>
         <article class="tool-card" data-tool="puzzle"><div class="tool-icon">🧩</div><h3>Rəqəm puzzle</h3><p>1-dən 8-ə qədər rəqəmləri düzgün sıraya düz.</p></article>
+        <article class="tool-card" data-tool="imageconvert"><div class="tool-icon">🖼️</div><h3>Şəkil çevirici</h3><p>Şəkilləri PNG, JPG və ya WebP formatına çevir.</p></article>
+        <article class="tool-card" data-tool="quiz"><div class="tool-icon">🧠</div><h3>Bilik oyunu</h3><p>Maraqlı sualları cavablandır və xal qazan.</p></article>
       </div>
     </section>
 
@@ -254,6 +265,8 @@
         <article class="tool-card" data-tool="qrcode"><div class="tool-icon">▦</div><h3>QR generator</h3><p>QR kod yarat və endir.</p></article>
         <article class="tool-card" data-tool="password"><div class="tool-icon">🔐</div><h3>Şifrə generatoru</h3><p>Təsadüfi şifrə yarat.</p></article>
         <article class="tool-card" data-tool="puzzle"><div class="tool-icon">🧩</div><h3>Rəqəm puzzle</h3><p>Rəqəmləri düzgün sıraya düz.</p></article>
+        <article class="tool-card" data-tool="imageconvert"><div class="tool-icon">🖼️</div><h3>Şəkil çevirici</h3><p>PNG, JPG və WebP formatları.</p></article>
+        <article class="tool-card" data-tool="quiz"><div class="tool-icon">🧠</div><h3>Bilik oyunu</h3><p>Biliklərini yoxla.</p></article>
       </div>
     </section>
 
@@ -308,6 +321,19 @@
         </div>
         <div class="puzzle-board" id="puzzleBoard" aria-label="Rəqəm puzzle lövhəsi"></div>
         <p class="puzzle-help" id="puzzleMessage">Boş xanaya bitişik rəqəmə toxun. Məqsəd 1-dən 8-ə qədər rəqəmləri sıraya düzməkdir.</p>
+      </div>
+      <div id="imageconvertTool" class="hidden">
+        <p class="puzzle-help" style="text-align:left;margin:0 0 12px">Şəkil cihazında emal olunur və heç bir serverə yüklənmir. JPG formatında şəffaf sahələr ağ rənglə doldurulur.</p>
+        <div class="field"><label for="imageFile">Şəkil seç</label><input id="imageFile" type="file" accept="image/*"></div>
+        <div class="field"><label for="imageFormat">Yeni format</label><select id="imageFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></div>
+        <img id="imagePreview" class="image-preview hidden" alt="Seçilmiş şəklin önizləməsi">
+        <button class="btn" id="convertImage" disabled>Şəkli çevir və endir</button><div class="notice" id="imageMessage"></div>
+      </div>
+      <div id="quizTool" class="hidden">
+        <div class="puzzle-top"><div class="puzzle-stats"><div class="puzzle-stat">Sual<strong id="quizProgress">1/6</strong></div><div class="puzzle-stat">Xal<strong id="quizScore">0</strong></div></div></div>
+        <h4 id="quizQuestion" style="font-size:15px;margin:12px 0">Sual yüklənir...</h4>
+        <div id="quizOptions" class="quiz-options"></div><div id="quizFeedback" class="quiz-feedback" role="status"></div>
+        <button class="btn" id="quizNext" disabled>Növbəti sual</button><button class="btn secondary hidden" id="quizRestart">Yenidən başla</button>
       </div>
     </section>
     <footer>© 2026 MusaServer · Sadə alətlər, böyük ideyalar.</footer>
@@ -424,19 +450,20 @@
 
   const toolNames = {
     calculator:'Kalkulyator', stopwatch:'Saniyəölçən', converter:'Ölçü çevirici',
-    clock:'Rəqəmsal saat', qrcode:'QR kod generatoru', password:'Şifrə generatoru', puzzle:'Rəqəm puzzle'
+    clock:'Rəqəmsal saat', qrcode:'QR kod generatoru', password:'Şifrə generatoru', puzzle:'Rəqəm puzzle', imageconvert:'Şəkil çevirici', quiz:'Bilik oyunu'
   };
   function openTool(name) {
     document.getElementById('toolPanel').classList.add('show');
     document.getElementById('toolTitle').textContent = toolNames[name];
-    ['calculator','stopwatch','converter','clock','qrcode','password','puzzle'].forEach(t =>
+    ['calculator','stopwatch','converter','clock','qrcode','password','puzzle','imageconvert','quiz'].forEach(t =>
       document.getElementById(t+'Tool').classList.toggle('hidden', t !== name));
     document.getElementById('toolPanel').scrollIntoView({ behavior:'smooth', block:'start' });
     if (name === 'clock') updateClock();
+    if (name === 'quiz') startQuiz();
   }
   function closeTool() {
     document.getElementById('toolPanel').classList.remove('show');
-    ['calculator','stopwatch','converter','clock','qrcode','password','puzzle'].forEach(t => document.getElementById(t+'Tool').classList.add('hidden'));
+    ['calculator','stopwatch','converter','clock','qrcode','password','puzzle','imageconvert','quiz'].forEach(t => document.getElementById(t+'Tool').classList.add('hidden'));
   }
   document.getElementById('closeTool').addEventListener('click', closeTool);
 
@@ -613,6 +640,83 @@
   document.getElementById('shufflePuzzle').addEventListener('click', shufflePuzzle);
   renderPuzzle();
   updatePuzzleTime();
+
+
+  // Şəkil formatını dəyişmə — bütün emal brauzerdə, lokal olaraq aparılır.
+  const imageFileInput = document.getElementById('imageFile');
+  const imagePreview = document.getElementById('imagePreview');
+  const convertImageButton = document.getElementById('convertImage');
+  let selectedImage = null;
+  imageFileInput.addEventListener('change', () => {
+    const file = imageFileInput.files && imageFileInput.files[0];
+    selectedImage = null; convertImageButton.disabled = true;
+    if (!file) { imagePreview.classList.add('hidden'); return; }
+    if (!file.type.startsWith('image/')) { document.getElementById('imageMessage').textContent = 'Zəhmət olmasa şəkil faylı seç.'; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => { selectedImage = img; imagePreview.src = reader.result; imagePreview.classList.remove('hidden'); convertImageButton.disabled = false; document.getElementById('imageMessage').textContent = `${img.naturalWidth} × ${img.naturalHeight} piksel`; };
+      img.onerror = () => { document.getElementById('imageMessage').textContent = 'Bu şəkli açmaq mümkün olmadı.'; };
+      img.src = reader.result;
+    };
+    reader.onerror = () => { document.getElementById('imageMessage').textContent = 'Faylı oxumaq mümkün olmadı.'; };
+    reader.readAsDataURL(file);
+  });
+  convertImageButton.addEventListener('click', () => {
+    if (!selectedImage) return;
+    const format = document.getElementById('imageFormat').value;
+    const canvas = document.createElement('canvas'); canvas.width = selectedImage.naturalWidth; canvas.height = selectedImage.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    if (format === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height); }
+    ctx.drawImage(selectedImage,0,0);
+    canvas.toBlob(blob => {
+      if (!blob) { document.getElementById('imageMessage').textContent = 'Bu formatda çevirmək mümkün olmadı.'; return; }
+      const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
+      const link = document.createElement('a'); const url = URL.createObjectURL(blob);
+      link.href = url; link.download = `musaserver-image.${ext}`; link.click(); URL.revokeObjectURL(url);
+      document.getElementById('imageMessage').textContent = 'Şəkil çevrildi və endirmə başladıldı.';
+    },format,0.92);
+  });
+
+  // Kiçik bilik oyunu.
+  const quizQuestions = [
+    {q:'Azərbaycanın paytaxtı hansıdır?',a:['Gəncə','Bakı','Şəki','Lənkəran'],c:1},
+    {q:'Günəş sistemində ən böyük planet hansıdır?',a:['Mars','Yer','Yupiter','Venera'],c:2},
+    {q:'1 kilometr neçə metrdir?',a:['100','500','1000','10000'],c:2},
+    {q:'Suyun kimyəvi formulu hansıdır?',a:['CO₂','H₂O','O₂','NaCl'],c:1},
+    {q:'HTML əsasən nə üçün istifadə olunur?',a:['Veb səhifənin strukturunu yaratmaq','Şəkil çəkmək','Kompüteri söndürmək','Virusları silmək'],c:0},
+    {q:'Bitkilər fotosintez zamanı əsasən hansı qazı udur?',a:['Oksigen','Azot','Karbon qazı','Hidrogen'],c:2}
+  ];
+  let quizIndex = 0, quizPoints = 0, quizAnswered = false;
+  function renderQuiz() {
+    const q = quizQuestions[quizIndex]; quizAnswered = false;
+    document.getElementById('quizProgress').textContent = `${quizIndex+1}/${quizQuestions.length}`;
+    document.getElementById('quizScore').textContent = quizPoints;
+    document.getElementById('quizQuestion').textContent = q.q;
+    document.getElementById('quizFeedback').textContent = '';
+    document.getElementById('quizNext').disabled = true;
+    document.getElementById('quizNext').classList.remove('hidden');
+    document.getElementById('quizNext').textContent = quizIndex === quizQuestions.length-1 ? 'Nəticəni göstər' : 'Növbəti sual';
+    document.getElementById('quizRestart').classList.add('hidden');
+    const options = document.getElementById('quizOptions'); options.innerHTML = '';
+    q.a.forEach((answer,i) => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'quiz-option'; btn.textContent = answer;
+      btn.addEventListener('click', () => {
+        if (quizAnswered) return; quizAnswered = true;
+        const buttons = [...options.querySelectorAll('button')]; buttons.forEach((b,j) => { b.disabled = true; if (j === q.c) b.classList.add('correct'); });
+        if (i === q.c) { quizPoints++; document.getElementById('quizFeedback').textContent = 'Düzgün cavab! +1 xal 🎉'; }
+        else { btn.classList.add('wrong'); document.getElementById('quizFeedback').textContent = `Yanlış cavab. Düzgün cavab: ${q.a[q.c]}`; }
+        document.getElementById('quizScore').textContent = quizPoints; document.getElementById('quizNext').disabled = false;
+      }); options.appendChild(btn);
+    });
+  }
+  function startQuiz() { quizIndex = 0; quizPoints = 0; renderQuiz(); }
+  document.getElementById('quizNext').addEventListener('click', () => {
+    if (!quizAnswered) return;
+    if (quizIndex < quizQuestions.length-1) { quizIndex++; renderQuiz(); }
+    else { document.getElementById('quizQuestion').textContent = `Oyun bitdi! ${quizQuestions.length} sualdan ${quizPoints} düzgün cavab verdin.`; document.getElementById('quizOptions').innerHTML = ''; document.getElementById('quizFeedback').textContent = quizPoints === quizQuestions.length ? 'Əla nəticə! Hamısı doğrudur.' : 'İstəsən yenidən cəhd edə bilərsən.'; document.getElementById('quizNext').classList.add('hidden'); document.getElementById('quizRestart').classList.remove('hidden'); }
+  });
+  document.getElementById('quizRestart').addEventListener('click', startQuiz);
 
   // Mouse hərəkət etdikcə arxasında rəngli işıq yaranır və rəngi dəyişir.
   const glow = document.getElementById('cursorGlow');
