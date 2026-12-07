@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8">
@@ -161,6 +159,17 @@ html = r'''<!DOCTYPE html>
       .user-meta { display:none; }
     }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
+
+    .puzzle-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 16px; }
+    .puzzle-stats { display:flex; gap:10px; flex-wrap:wrap; }
+    .puzzle-stat { border:1px solid var(--line); background:rgba(255,255,255,.035); border-radius:10px; padding:9px 12px; color:var(--muted); font-size:11px; }
+    .puzzle-stat strong { color:var(--cyan); font-size:15px; margin-left:5px; }
+    .puzzle-board { width:min(100%,360px); aspect-ratio:1; display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:0 auto; padding:10px; border:1px solid var(--line); border-radius:17px; background:rgba(4,10,24,.65); }
+    .puzzle-tile { border:1px solid rgba(112,151,255,.25); border-radius:12px; color:white; font-size:clamp(22px,5vw,34px); font-weight:800; background:linear-gradient(145deg,#315ca8,#6246a0); box-shadow:0 6px 16px rgba(0,0,0,.2); cursor:pointer; transition:transform .15s,filter .15s; }
+    .puzzle-tile:enabled:hover { filter:brightness(1.2); transform:translateY(-2px); }
+    .puzzle-tile.empty { background:rgba(255,255,255,.025); border:1px dashed rgba(151,177,225,.16); box-shadow:none; cursor:default; }
+    .puzzle-help { color:var(--muted); font-size:12px; line-height:1.6; text-align:center; margin:13px auto 0; max-width:430px; }
+
   </style>
 </head>
 <body>
@@ -223,7 +232,7 @@ html = r'''<!DOCTYPE html>
         <h2>Hər şey bir məkanda. ✨</h2>
         <p>MusaServer-ə xoş gəlmisən! Burada gündəlik istifadə edə biləcəyin kiçik, sürətli və rahat alətlər toplanıb. İstədiyin aləti seç və istifadə etməyə başla.</p>
       </div>
-      <div class="section-head"><h2>Populyar alətlər</h2><span>Hazırda 6 alət mövcuddur</span></div>
+      <div class="section-head"><h2>Populyar alətlər</h2><span>Hazırda 7 alət mövcuddur</span></div>
       <div class="tool-grid">
         <article class="tool-card" data-tool="calculator"><div class="tool-icon">🧮</div><h3>Kalkulyator</h3><p>Sadə riyazi hesablamalar apar.</p></article>
         <article class="tool-card" data-tool="stopwatch"><div class="tool-icon">⏱️</div><h3>Saniyəölçən</h3><p>Vaxtı ölç, başlat və dayandır.</p></article>
@@ -231,6 +240,7 @@ html = r'''<!DOCTYPE html>
         <article class="tool-card" data-tool="clock"><div class="tool-icon">🕒</div><h3>Rəqəmsal saat</h3><p>Cari saatı və tarixi göstər.</p></article>
         <article class="tool-card" data-tool="qrcode"><div class="tool-icon">▦</div><h3>QR generator</h3><p>Mətn və ya linkdən QR kod yarat.</p></article>
         <article class="tool-card" data-tool="password"><div class="tool-icon">🔐</div><h3>Şifrə generatoru</h3><p>Təsadüfi və güclü şifrə hazırla.</p></article>
+        <article class="tool-card" data-tool="puzzle"><div class="tool-icon">🧩</div><h3>Rəqəm puzzle</h3><p>1-dən 8-ə qədər rəqəmləri düzgün sıraya düz.</p></article>
       </div>
     </section>
 
@@ -243,6 +253,7 @@ html = r'''<!DOCTYPE html>
         <article class="tool-card" data-tool="clock"><div class="tool-icon">🕒</div><h3>Rəqəmsal saat</h3><p>Saat və tarix.</p></article>
         <article class="tool-card" data-tool="qrcode"><div class="tool-icon">▦</div><h3>QR generator</h3><p>QR kod yarat və endir.</p></article>
         <article class="tool-card" data-tool="password"><div class="tool-icon">🔐</div><h3>Şifrə generatoru</h3><p>Təsadüfi şifrə yarat.</p></article>
+        <article class="tool-card" data-tool="puzzle"><div class="tool-icon">🧩</div><h3>Rəqəm puzzle</h3><p>Rəqəmləri düzgün sıraya düz.</p></article>
       </div>
     </section>
 
@@ -286,6 +297,17 @@ html = r'''<!DOCTYPE html>
         <div class="field"><label for="passwordOutput">Hazırlanmış şifrə</label><input id="passwordOutput" readonly placeholder="Burada görünəcək"></div>
         <button class="btn secondary" id="copyPassword">Kopyala</button>
         <div class="notice" id="passwordMessage">Şifrə brauzerində yaradılır və serverə göndərilmir.</div>
+      </div>
+      <div id="puzzleTool" class="hidden">
+        <div class="puzzle-top">
+          <div class="puzzle-stats">
+            <div class="puzzle-stat">Gedişlər<strong id="puzzleMoves">0</strong></div>
+            <div class="puzzle-stat">Vaxt<strong id="puzzleTime">00:00</strong></div>
+          </div>
+          <button class="btn secondary" id="shufflePuzzle">Qarışdır 🔀</button>
+        </div>
+        <div class="puzzle-board" id="puzzleBoard" aria-label="Rəqəm puzzle lövhəsi"></div>
+        <p class="puzzle-help" id="puzzleMessage">Boş xanaya bitişik rəqəmə toxun. Məqsəd 1-dən 8-ə qədər rəqəmləri sıraya düzməkdir.</p>
       </div>
     </section>
     <footer>© 2026 MusaServer · Sadə alətlər, böyük ideyalar.</footer>
@@ -402,19 +424,19 @@ html = r'''<!DOCTYPE html>
 
   const toolNames = {
     calculator:'Kalkulyator', stopwatch:'Saniyəölçən', converter:'Ölçü çevirici',
-    clock:'Rəqəmsal saat', qrcode:'QR kod generatoru', password:'Şifrə generatoru'
+    clock:'Rəqəmsal saat', qrcode:'QR kod generatoru', password:'Şifrə generatoru', puzzle:'Rəqəm puzzle'
   };
   function openTool(name) {
     document.getElementById('toolPanel').classList.add('show');
     document.getElementById('toolTitle').textContent = toolNames[name];
-    ['calculator','stopwatch','converter','clock','qrcode','password'].forEach(t =>
+    ['calculator','stopwatch','converter','clock','qrcode','password','puzzle'].forEach(t =>
       document.getElementById(t+'Tool').classList.toggle('hidden', t !== name));
     document.getElementById('toolPanel').scrollIntoView({ behavior:'smooth', block:'start' });
     if (name === 'clock') updateClock();
   }
   function closeTool() {
     document.getElementById('toolPanel').classList.remove('show');
-    ['calculator','stopwatch','converter','clock','qrcode','password'].forEach(t => document.getElementById(t+'Tool').classList.add('hidden'));
+    ['calculator','stopwatch','converter','clock','qrcode','password','puzzle'].forEach(t => document.getElementById(t+'Tool').classList.add('hidden'));
   }
   document.getElementById('closeTool').addEventListener('click', closeTool);
 
@@ -526,6 +548,72 @@ html = r'''<!DOCTYPE html>
     catch { message.textContent = 'Avtomatik kopyalama mümkün olmadı; şifrəni seçib kopyala.'; }
   });
 
+
+  // 3x3 rəqəm puzzle — yalnız qanuni gedişlərlə qarışdırılır, buna görə həlli mümkündür.
+  const puzzleBoard = document.getElementById('puzzleBoard');
+  let puzzleTiles = [1,2,3,4,5,6,7,8,0];
+  let puzzleMoves = 0;
+  let puzzleStartedAt = 0;
+  let puzzleElapsed = 0;
+  let puzzleTimer = null;
+  function renderPuzzle() {
+    puzzleBoard.innerHTML = '';
+    puzzleTiles.forEach((number, index) => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'puzzle-tile' + (number === 0 ? ' empty' : '');
+      tile.textContent = number === 0 ? '' : number;
+      tile.setAttribute('aria-label', number === 0 ? 'Boş xana' : 'Rəqəm ' + number);
+      tile.disabled = number === 0;
+      tile.addEventListener('click', () => movePuzzleTile(index));
+      puzzleBoard.appendChild(tile);
+    });
+    document.getElementById('puzzleMoves').textContent = puzzleMoves;
+  }
+  function updatePuzzleTime() {
+    const seconds = Math.floor((puzzleElapsed + (puzzleTimer ? Date.now() - puzzleStartedAt : 0)) / 1000);
+    document.getElementById('puzzleTime').textContent = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
+  }
+  function canMovePuzzle(index) {
+    const empty = puzzleTiles.indexOf(0);
+    return Math.abs(Math.floor(index / 3) - Math.floor(empty / 3)) + Math.abs((index % 3) - (empty % 3)) === 1;
+  }
+  function movePuzzleTile(index) {
+    if (!canMovePuzzle(index)) return;
+    const empty = puzzleTiles.indexOf(0);
+    [puzzleTiles[index], puzzleTiles[empty]] = [puzzleTiles[empty], puzzleTiles[index]];
+    puzzleMoves++;
+    if (!puzzleTimer) { puzzleStartedAt = Date.now(); puzzleTimer = setInterval(updatePuzzleTime, 250); }
+    renderPuzzle();
+    if (puzzleTiles.every((value, i) => value === (i === 8 ? 0 : i + 1))) {
+      clearInterval(puzzleTimer); puzzleTimer = null;
+      puzzleElapsed += Date.now() - puzzleStartedAt;
+      updatePuzzleTime();
+      document.getElementById('puzzleMessage').textContent = '🎉 Təbriklər! Puzzle tamamlandı. Yeni oyun üçün “Qarışdır” düyməsinə bas.';
+    } else {
+      document.getElementById('puzzleMessage').textContent = 'Davam et! Rəqəmləri 1-dən 8-ə qədər sırala.';
+    }
+  }
+  function shufflePuzzle() {
+    clearInterval(puzzleTimer); puzzleTimer = null;
+    puzzleTiles = [1,2,3,4,5,6,7,8,0];
+    let previousEmpty = -1;
+    for (let step = 0; step < 180; step++) {
+      const empty = puzzleTiles.indexOf(0);
+      const options = [];
+      for (let i = 0; i < 9; i++) if (canMovePuzzle(i) && i !== previousEmpty) options.push(i);
+      const chosen = options[Math.floor(Math.random() * options.length)];
+      [puzzleTiles[chosen], puzzleTiles[empty]] = [puzzleTiles[empty], puzzleTiles[chosen]];
+      previousEmpty = empty;
+    }
+    puzzleMoves = 0; puzzleElapsed = 0; puzzleStartedAt = 0;
+    updatePuzzleTime(); renderPuzzle();
+    document.getElementById('puzzleMessage').textContent = 'Boş xanaya bitişik rəqəmə toxun. Məqsəd 1-dən 8-ə qədər rəqəmləri sıraya düzməkdir.';
+  }
+  document.getElementById('shufflePuzzle').addEventListener('click', shufflePuzzle);
+  renderPuzzle();
+  updatePuzzleTime();
+
   // Mouse hərəkət etdikcə arxasında rəngli işıq yaranır və rəngi dəyişir.
   const glow = document.getElementById('cursorGlow');
   let glowHue = 185;
@@ -546,7 +634,3 @@ html = r'''<!DOCTYPE html>
 </script>
 </body>
 </html>
-'''
-path = Path("/mnt/data/MusaServer_index.html")
-path.write_text(html, encoding="utf-8")
-print(f"Fayl hazırdır: {path} ({path.stat().st_size:,} bayt)")
