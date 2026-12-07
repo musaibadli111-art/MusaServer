@@ -1,10 +1,18 @@
 
 <!DOCTYPE html>
 <html lang="az">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Musa Web Server</title>
+
+    <title>Musa İbadlı | Rəsmi veb-sayt</title>
+
+    <meta name="description"
+        content="Musa İbadlının şəxsi veb-saytı. Proqramlaşdırma, texnologiya və layihələr haqqında.">
+
+    <meta name="author" content="Musa İbadlı">
+    <meta name="robots" content="index, follow">
 
     <style>
         * {
@@ -20,6 +28,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 20px;
         }
 
         .container {
@@ -34,6 +43,11 @@
 
         h1 {
             color: #38bdf8;
+            margin-top: 0;
+        }
+
+        h2 {
+            margin-top: 25px;
         }
 
         input {
@@ -74,170 +88,263 @@
         #account {
             display: none;
         }
-
-        .hidden {
-            display: none;
-        }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <h1>Musa Web Server</h1>
-    <p>Saytıma xoş gəlmisən!</p>
+        <h1>Musa İbadlı</h1>
 
-    <div id="auth">
-        <h2>Hesab yarat</h2>
+        <p>Şəxsi veb-saytıma xoş gəlmisiniz!</p>
 
-        <input id="name" type="text" placeholder="Adın">
-        <input id="email" type="email" placeholder="E-poçt">
-        <input id="password" type="password" placeholder="Şifrə">
+        <div id="auth">
 
-        <button onclick="signUp()">Qeydiyyatdan keç</button>
-        <button class="secondary" onclick="signIn()">Hesaba daxil ol</button>
+            <h2>Hesab yarat</h2>
+
+            <input id="name" type="text" placeholder="Adın">
+
+            <input id="email" type="email" placeholder="E-poçt">
+
+            <input id="password" type="password" placeholder="Şifrə">
+
+            <button onclick="signUp()">
+                Qeydiyyatdan keç
+            </button>
+
+            <button class="secondary" onclick="signIn()">
+                Hesaba daxil ol
+            </button>
+
+        </div>
+
+        <div id="account">
+
+            <h2>Şəxsi kabinet</h2>
+
+            <p id="userName"></p>
+
+            <p id="userEmail"></p>
+
+            <p id="userId"></p>
+
+            <p id="createdAt"></p>
+
+            <button onclick="signOut()">
+                Hesabdan çıx
+            </button>
+
+        </div>
+
+        <p id="message"></p>
+
     </div>
 
-    <div id="account">
-        <h2>Hesabın</h2>
-        <p id="userName"></p>
-        <p id="userEmail"></p>
-        <button onclick="signOut()">Hesabdan çıx</button>
-    </div>
+    <script type="module">
 
-    <p id="message"></p>
+        import { createClient } from
+        'https://esm.sh/@supabase/supabase-js@2';
 
-</div>
+        // Supabase bağlantısı
 
-<script type="module">
-    import { createClient } from
-    'https://esm.sh/@supabase/supabase-js@2';
+        const SUPABASE_URL =
+        'https://mqjgttizhdqwuladftpv.supabase.co';
 
-    // Supabase layihənin məlumatları
-    const SUPABASE_URL = 'https://mqjgttizhdqwuladftpv.supabase.co';
+        const SUPABASE_KEY =
+        'sb_publishable_9HsUFCXFLCDbCrrd19_V6g_XhElkEpv';
 
-    const SUPABASE_KEY = 'sb_publishable_9HsUFCXFLCDbCrrd19_V6g_XhElkEpv';
+        const supabase = createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+        const auth = document.getElementById('auth');
+        const account = document.getElementById('account');
+        const message = document.getElementById('message');
 
-    const auth = document.getElementById('auth');
-    const account = document.getElementById('account');
-    const message = document.getElementById('message');
-
-    function showMessage(text) {
-        message.textContent = text;
-    }
-
-    // Qeydiyyat
-    window.signUp = async function () {
-        const name = document.getElementById('name').value.trim();
-        const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value;
-
-        if (!name || !email || !password) {
-            showMessage('Bütün xanaları doldur!');
-            return;
+        function showMessage(text) {
+            message.textContent = text;
         }
 
-        if (password.length < 6) {
-            showMessage('Şifrə ən azı 6 simvol olmalıdır.');
-            return;
-        }
+        // Qeydiyyat
 
-        showMessage('Hesab yaradılır...');
+        window.signUp = async function () {
 
-        const { data, error } = await supabase.auth.signUp({
-            email: email,
-            password: password,
-            options: {
-                data: {
-                    full_name: name
-                }
+            const name =
+            document.getElementById('name').value.trim();
+
+            const email =
+            document.getElementById('email').value.trim();
+
+            const password =
+            document.getElementById('password').value;
+
+            if (!name || !email || !password) {
+                showMessage('Bütün xanaları doldur!');
+                return;
             }
-        });
 
-        if (error) {
-            showMessage('Xəta: ' + error.message);
-            return;
+            if (password.length < 6) {
+                showMessage('Şifrə ən azı 6 simvol olmalıdır.');
+                return;
+            }
+
+            showMessage('Hesab yaradılır...');
+
+            const { data, error } =
+            await supabase.auth.signUp({
+
+                email: email,
+                password: password,
+
+                options: {
+                    data: {
+                        full_name: name
+                    }
+                }
+
+            });
+
+            if (error) {
+                showMessage('Xəta: ' + error.message);
+                return;
+            }
+
+            if (data.session) {
+                showMessage('Qeydiyyat uğurludur!');
+                await showAccount(data.user);
+            } else {
+                showMessage(
+                    'Hesab yaradıldı. E-poçt təsdiqi tələb oluna bilər.'
+                );
+            }
+
+        };
+
+        // Hesaba daxil olmaq
+
+        window.signIn = async function () {
+
+            const email =
+            document.getElementById('email').value.trim();
+
+            const password =
+            document.getElementById('password').value;
+
+            if (!email || !password) {
+                showMessage('E-poçt və şifrəni yaz!');
+                return;
+            }
+
+            showMessage('Hesaba daxil olunur...');
+
+            const { data, error } =
+            await supabase.auth.signInWithPassword({
+
+                email: email,
+                password: password
+
+            });
+
+            if (error) {
+                showMessage('Xəta: ' + error.message);
+                return;
+            }
+
+            showMessage('Uğurla daxil oldun!');
+
+            await showAccount(data.user);
+
+        };
+
+        // Profil məlumatlarını göstərmək
+
+        async function showAccount(user) {
+
+            auth.style.display = 'none';
+            account.style.display = 'block';
+
+            document.getElementById('userName').textContent =
+                'Ad: ' +
+                (user.user_metadata.full_name || 'İstifadəçi');
+
+            document.getElementById('userEmail').textContent =
+                'E-poçt: ' + user.email;
+
+            document.getElementById('userId').textContent =
+                'İstifadəçi ID: ' + user.id;
+
+            // Profil cədvəlindən məlumatları oxumaq
+
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('created_at, full_name')
+                .eq('id', user.id)
+                .maybeSingle();
+
+            if (error) {
+                showMessage('Profil məlumatları oxunmadı.');
+                return;
+            }
+
+            if (data) {
+
+                document.getElementById('userName').textContent =
+                    'Ad: ' + (data.full_name || 'İstifadəçi');
+
+                if (data.created_at) {
+                    document.getElementById('createdAt').textContent =
+                        'Profil tarixi: ' +
+                        new Date(data.created_at).toLocaleDateString('az-AZ');
+                }
+
+            }
+
         }
 
-        if (data.session) {
-            showMessage('Qeydiyyat uğurludur!');
-            showAccount(data.user);
-        } else {
-            showMessage('Hesab yaradıldı. E-poçt təsdiqi tələb oluna bilər.');
-        }
-    };
+        // Hesabdan çıxmaq
 
-    // Daxil olmaq
-    window.signIn = async function () {
-        const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value;
+        window.signOut = async function () {
 
-        if (!email || !password) {
-            showMessage('E-poçt və şifrəni yaz!');
-            return;
-        }
+            const { error } = await supabase.auth.signOut();
 
-        showMessage('Hesaba daxil olunur...');
+            if (error) {
+                showMessage('Xəta: ' + error.message);
+                return;
+            }
 
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: email,
-            password: password
-        });
+            account.style.display = 'none';
+            auth.style.display = 'block';
 
-        if (error) {
-            showMessage('Xəta: ' + error.message);
-            return;
-        }
+            document.getElementById('createdAt').textContent = '';
+            document.getElementById('userId').textContent = '';
 
-        showMessage('Uğurla daxil oldun!');
-        showAccount(data.user);
-    };
+            showMessage('Hesabdan çıxış edildi.');
 
-    // Hesab məlumatlarını göstərmək
-    function showAccount(user) {
-        auth.style.display = 'none';
-        account.style.display = 'block';
+        };
 
-        document.getElementById('userName').textContent =
-            'Ad: ' + (user.user_metadata.full_name || 'İstifadəçi');
+        // Səhifə açılarkən sessiyanı yoxlamaq
 
-        document.getElementById('userEmail').textContent =
-            'E-poçt: ' + user.email;
-    }
+        async function checkSession() {
 
-    // Hesabdan çıxmaq
-    window.signOut = async function () {
-        const { error } = await supabase.auth.signOut();
+            const { data, error } =
+            await supabase.auth.getSession();
 
-        if (error) {
-            showMessage('Xəta: ' + error.message);
-            return;
+            if (error) {
+                showMessage('Xəta: ' + error.message);
+                return;
+            }
+
+            if (data.session) {
+                await showAccount(data.session.user);
+            }
+
         }
 
-        account.style.display = 'none';
-        auth.style.display = 'block';
-        showMessage('Hesabdan çıxış edildi.');
-    };
+        checkSession();
 
-    // Səhifə açılarkən əvvəlki sessiyanı yoxlamaq
-    async function checkSession() {
-        const { data, error } = await supabase.auth.getSession();
-
-        if (error) {
-            showMessage('Xəta: ' + error.message);
-            return;
-        }
-
-        if (data.session) {
-            showAccount(data.session.user);
-        }
-    }
-
-    checkSession();
-</script>
+    </script>
 
 </body>
 </html>
