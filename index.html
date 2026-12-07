@@ -3,509 +3,550 @@ from pathlib import Path
 html = r'''<!DOCTYPE html>
 <html lang="az">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MusaServer | Texnologiya Platforması</title>
-<meta name="description" content="MusaServer - texnologiya, faydalı alətlər və proqramlaşdırma platforması.">
-<meta name="author" content="Musa İbadlı">
-<meta name="robots" content="index, follow">
-<meta name="google-site-verification" content="7u3iUO6EolVclXEfUg8fecIvtfAuxuKPcfNKqTJG65o">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="7u3iUO6EolVclXEfUg8fecIvtfAuxuKPcfNKqTJG65o">
+  <meta name="description" content="MusaServer — faydalı onlayn alətlər və texnologiya platforması.">
+  <meta name="author" content="Musa İbadlı">
+  <meta name="theme-color" content="#080d1b">
+  <title>MusaServer | Texnologiya Platforması</title>
 
-<style>
-:root {
-    --bg: #080d19;
-    --surface: #111a2b;
-    --surface-2: #172338;
-    --border: rgba(148, 163, 184, .15);
-    --text: #edf4ff;
-    --muted: #91a2bb;
-    --blue: #38bdf8;
-    --purple: #8b5cf6;
-}
-* { box-sizing: border-box; }
-body {
-    margin: 0; min-height: 100vh; color: var(--text);
-    background:
-      radial-gradient(ellipse at 75% 0%, rgba(56,189,248,.12), transparent 35%),
-      radial-gradient(ellipse at 10% 90%, rgba(139,92,246,.10), transparent 35%),
-      var(--bg);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-}
-button, input, select { font: inherit; }
-button {
-    border: 0; border-radius: 11px; padding: 12px 16px;
-    color: white; cursor: pointer; font-weight: 650;
-    background: linear-gradient(115deg, #0284c7, #4f46e5);
-    transition: transform .18s ease, filter .18s ease;
-}
-button:hover { transform: translateY(-1px); filter: brightness(1.12); }
-button:active { transform: translateY(0); }
-.secondary { background: #29374d; }
-.hidden { display: none !important; }
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-/* Giriş */
-#authScreen {
-    min-height: 100vh; display: grid; place-items: center; padding: 24px;
-}
-.auth-box {
-    width: min(100%, 430px); padding: 36px;
-    border: 1px solid var(--border); border-radius: 24px;
-    background: rgba(17,26,43,.88); backdrop-filter: blur(18px);
-    box-shadow: 0 24px 80px rgba(0,0,0,.38);
-}
-.brand { display: flex; align-items: center; gap: 11px; font-weight: 850; letter-spacing: -.6px; }
-.brand-mark {
-    display: grid; place-items: center; width: 42px; height: 42px;
-    border-radius: 13px; color: white; font-size: 21px;
-    background: linear-gradient(135deg, var(--blue), var(--purple));
-    box-shadow: 0 8px 25px rgba(56,189,248,.2);
-}
-.brand-name { font-size: 23px; }
-.brand-name span { color: var(--blue); }
-.auth-box .brand { justify-content: center; margin-bottom: 22px; }
-.auth-box h1 { margin: 10px 0; text-align: center; font-size: 27px; }
-.subtitle { color: var(--muted); text-align: center; line-height: 1.6; margin: 0 0 24px; }
-.auth-box h2 { font-size: 17px; margin: 20px 0 10px; }
-input, select {
-    width: 100%; padding: 13px 14px; margin: 7px 0;
-    color: var(--text); background: #0b1424;
-    border: 1px solid var(--border); border-radius: 11px; outline: none;
-}
-input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(56,189,248,.12); }
-.auth-box button { width: 100%; margin-top: 10px; }
-#message { min-height: 22px; color: #7dd3fc; text-align: center; overflow-wrap: anywhere; }
-
-/* Platform layout */
-#appScreen { min-height: 100vh; }
-.sidebar {
-    position: fixed; inset: 0 auto 0 0; width: 250px; padding: 27px 18px;
-    background: rgba(13,21,36,.96); border-right: 1px solid var(--border);
-    display: flex; flex-direction: column; z-index: 5;
-}
-.sidebar .brand { padding: 0 9px 32px; }
-.nav-label { padding: 0 12px; color: #64748b; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; margin: 7px 0 12px; }
-.nav-btn {
-    width: 100%; display: flex; align-items: center; gap: 12px;
-    text-align: left; margin: 4px 0; color: #b7c5d9;
-    background: transparent; border: 1px solid transparent;
-}
-.nav-btn:hover, .nav-btn.active {
-    color: white; background: linear-gradient(90deg, rgba(56,189,248,.15), rgba(139,92,246,.09));
-    border-color: rgba(56,189,248,.15); transform: none;
-}
-.nav-icon { width: 24px; text-align: center; font-size: 18px; }
-.sidebar-bottom { margin-top: auto; border-top: 1px solid var(--border); padding-top: 17px; }
-.user-mini { display: flex; align-items: center; gap: 10px; padding: 8px; min-width: 0; }
-.avatar {
-    width: 37px; height: 37px; flex: 0 0 37px; display: grid; place-items: center;
-    border-radius: 12px; background: linear-gradient(135deg, #0ea5e9, #7c3aed); font-weight: 800;
-}
-.user-mini div:last-child { min-width: 0; }
-.user-mini strong, .user-mini small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.user-mini small { color: var(--muted); margin-top: 3px; }
-.main-area { margin-left: 250px; min-height: 100vh; }
-.topbar {
-    height: 78px; padding: 0 36px; display: flex; align-items: center;
-    justify-content: space-between; border-bottom: 1px solid var(--border);
-    background: rgba(8,13,25,.55); backdrop-filter: blur(14px);
-    position: sticky; top: 0; z-index: 3;
-}
-.topbar-title { color: #cbd5e1; font-weight: 650; }
-.topbar-right { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
-.topbar-right button { padding: 9px 13px; }
-main { width: min(100% - 72px, 1160px); margin: 38px auto; }
-.eyebrow { color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: 1.7px; text-transform: uppercase; }
-.welcome-banner {
-    position: relative; overflow: hidden; padding: 34px; border-radius: 23px;
-    border: 1px solid rgba(56,189,248,.18);
-    background: linear-gradient(115deg, rgba(14,116,144,.25), rgba(79,70,229,.22)), var(--surface);
-}
-.welcome-banner:after {
-    content: "✦"; position: absolute; right: 7%; top: -35px;
-    color: rgba(125,211,252,.12); font-size: 190px; pointer-events: none;
-}
-.welcome-banner h1 { margin: 12px 0 8px; font-size: clamp(27px, 4vw, 39px); letter-spacing: -1.2px; }
-.welcome-banner p { max-width: 620px; color: #b2c1d5; line-height: 1.7; margin: 0; }
-.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 34px 0 17px; }
-.section-heading h2 { margin: 0; font-size: 21px; }
-.section-heading p { color: var(--muted); font-size: 13px; margin: 5px 0 0; }
-.tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
-.tool-card {
-    min-width: 0; padding: 21px; border-radius: 18px;
-    border: 1px solid var(--border); background: linear-gradient(145deg, rgba(23,35,56,.95), rgba(15,24,40,.95));
-    transition: .2s ease;
-}
-.tool-card:hover { transform: translateY(-4px); border-color: rgba(56,189,248,.4); box-shadow: 0 15px 35px rgba(0,0,0,.2); }
-.tool-icon {
-    width: 48px; height: 48px; display: grid; place-items: center;
-    border-radius: 15px; font-size: 23px; margin-bottom: 17px;
-    background: linear-gradient(135deg, rgba(56,189,248,.2), rgba(139,92,246,.22));
-}
-.tool-card h3 { margin: 0 0 8px; font-size: 16px; }
-.tool-card p { min-height: 42px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.tool-card button { width: 100%; margin-top: 17px; }
-.panel {
-    padding: 27px; border-radius: 19px; border: 1px solid var(--border);
-    background: rgba(17,26,43,.92); box-shadow: 0 15px 40px rgba(0,0,0,.15);
-}
-.panel h2 { margin: 18px 0 20px; }
-.panel input, .panel select { max-width: 500px; display: block; }
-.back-button { background: #29374d; }
-.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.result { margin-top: 18px; color: #7dd3fc; font-size: 20px; font-weight: 750; overflow-wrap: anywhere; }
-.clock { font-size: clamp(35px, 7vw, 62px); text-align: center; color: var(--blue); font-weight: 800; letter-spacing: 2px; margin: 28px 0 10px; }
-.date-text { text-align: center; color: var(--muted); }
-.profile-info { color: #cbd5e1; line-height: 2.2; overflow-wrap: anywhere; }
-footer { text-align: center; color: #61718a; padding: 35px 15px; font-size: 12px; }
-
-@media (max-width: 1050px) {
-    .tool-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-}
-@media (max-width: 700px) {
-    .sidebar { position: static; width: 100%; padding: 14px 16px; }
-    .sidebar .brand { padding: 0 5px 13px; }
-    .nav-label, .sidebar-bottom { display: none; }
-    .sidebar nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .nav-btn { justify-content: center; padding: 10px 5px; font-size: 12px; gap: 5px; }
-    .nav-icon { width: auto; }
-    .main-area { margin-left: 0; }
-    .topbar { height: 60px; padding: 0 18px; }
-    main { width: calc(100% - 32px); margin: 22px auto; }
-    .welcome-banner { padding: 25px 21px; }
-    .tool-grid { grid-template-columns: 1fr 1fr; gap: 11px; }
-    .tool-card { padding: 15px; }
-    .tool-card p { min-height: 58px; }
-    .panel { padding: 19px; }
-}
-@media (max-width: 390px) {
-    .tool-grid { grid-template-columns: 1fr; }
-    .topbar-right span { display: none; }
-}
-</style>
+  <style>
+    :root {
+      --bg: #080d1b;
+      --panel: rgba(17, 26, 48, .82);
+      --panel2: #121d35;
+      --text: #edf4ff;
+      --muted: #91a2c2;
+      --line: rgba(153, 180, 235, .14);
+      --blue: #5c8dff;
+      --cyan: #39d9e8;
+      --purple: #a879ff;
+      --green: #49d6a0;
+      --danger: #ff6d85;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(45, 93, 190, .16), transparent 35%),
+        radial-gradient(ellipse at 85% 85%, rgba(133, 67, 220, .13), transparent 35%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+    /* Kursorun arxasınca gələn rəngli işıq */
+    #cursorGlow {
+      position: fixed; z-index: 0; pointer-events: none;
+      width: 360px; height: 360px; border-radius: 50%;
+      left: 0; top: 0; opacity: 0;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(57,217,232,.20) 0%, rgba(92,141,255,.12) 35%, rgba(168,121,255,.05) 58%, transparent 72%);
+      filter: blur(18px);
+      transition: opacity .25s ease, background .5s ease;
+      will-change: left, top;
+    }
+    body, button, input { cursor: default; }
+    button, a, input, select, textarea { cursor: pointer; }
+    input, select, textarea { cursor: text; }
+    .app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px; flex: 0 0 248px; padding: 27px 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(8, 14, 29, .78); backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; gap: 28px;
+    }
+    .brand { display:flex; align-items:center; gap:12px; padding: 0 9px; }
+    .brand-mark {
+      width: 42px; height:42px; border-radius:14px; display:grid; place-items:center;
+      font-weight:900; font-size:19px; color:white;
+      background: linear-gradient(135deg,var(--blue),var(--purple));
+      box-shadow: 0 8px 28px rgba(92,141,255,.28);
+    }
+    .brand-name { font-size:19px; font-weight:800; letter-spacing:.2px; }
+    .brand-sub { color:var(--muted); font-size:11px; margin-top:2px; }
+    .nav-label { color:#6f82a6; font-size:10px; font-weight:800; letter-spacing:1.5px; padding:0 12px; }
+    .nav { display:grid; gap:7px; }
+    .nav button {
+      border:1px solid transparent; border-radius:12px; padding:12px 13px;
+      color:#a9b8d4; background:transparent; text-align:left; font-size:13px;
+      transition:.2s;
+    }
+    .nav button:hover, .nav button.active {
+      color:white; background:linear-gradient(100deg,rgba(74,119,226,.2),rgba(128,88,207,.12));
+      border-color:rgba(112,151,255,.18);
+    }
+    .side-bottom { margin-top:auto; border:1px solid var(--line); border-radius:15px; padding:14px; background:rgba(255,255,255,.025); }
+    .side-bottom strong { font-size:12px; }
+    .side-bottom p { color:var(--muted); font-size:11px; line-height:1.5; margin:7px 0 0; }
+    main { min-width:0; flex:1; padding:28px clamp(18px,4vw,52px) 48px; max-width:1500px; margin:0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:34px; }
+    .eyebrow { color:var(--cyan); text-transform:uppercase; font-size:10px; font-weight:800; letter-spacing:2px; }
+    h1 { font-size:clamp(25px,3vw,36px); margin:8px 0 5px; letter-spacing:-1px; }
+    .subheading { color:var(--muted); font-size:13px; }
+    .user-chip { display:flex; align-items:center; gap:10px; padding:8px 12px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.035); }
+    .avatar { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; background:linear-gradient(135deg,#477cf0,#9b68e8); font-weight:800; }
+    .user-meta { font-size:12px; font-weight:700; }
+    .user-meta small { display:block; color:var(--muted); font-size:10px; font-weight:400; margin-top:2px; }
+    .hero {
+      position:relative; overflow:hidden; padding:clamp(22px,4vw,38px); border-radius:23px;
+      border:1px solid rgba(120,157,255,.2);
+      background:linear-gradient(115deg,rgba(43,83,166,.30),rgba(93,58,157,.23)),rgba(16,26,48,.82);
+      box-shadow:0 20px 70px rgba(0,0,0,.18); margin-bottom:30px;
+    }
+    .hero:after { content:""; position:absolute; width:230px; height:230px; right:5%; top:-120px; border-radius:50%; background:rgba(77,191,255,.14); filter:blur(35px); }
+    .hero h2 { font-size:clamp(21px,3vw,29px); margin:0 0 10px; position:relative; z-index:1; }
+    .hero p { max-width:620px; color:#b4c4e2; line-height:1.7; font-size:13px; margin:0; position:relative; z-index:1; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:28px 0 15px; }
+    .section-head h2 { font-size:17px; margin:0; }
+    .section-head span { color:var(--muted); font-size:11px; }
+    .tool-grid { display:grid; grid-template-columns:repeat( auto-fit, minmax(220px, 1fr)); gap:15px; }
+    .tool-card {
+      border:1px solid var(--line); border-radius:17px; padding:19px;
+      background:linear-gradient(145deg,rgba(22,34,61,.92),rgba(13,22,41,.9));
+      min-height:145px; transition:transform .2s,border-color .2s,box-shadow .2s;
+    }
+    .tool-card:hover { transform:translateY(-4px); border-color:rgba(91,157,255,.45); box-shadow:0 14px 36px rgba(0,0,0,.2); }
+    .tool-icon { width:39px; height:39px; border-radius:12px; display:grid; place-items:center; font-size:19px; background:rgba(77,135,255,.15); margin-bottom:13px; }
+    .tool-card h3 { font-size:14px; margin:0 0 6px; }
+    .tool-card p { color:var(--muted); font-size:11px; line-height:1.5; margin:0; }
+    .panel { display:none; border:1px solid var(--line); border-radius:18px; padding:22px; background:var(--panel); margin-top:20px; }
+    .panel.show { display:block; }
+    .panel h3 { margin:0 0 15px; font-size:17px; }
+    .field { display:grid; gap:7px; margin:12px 0; }
+    label { color:#aebedb; font-size:11px; }
+    input, select, textarea {
+      width:100%; border:1px solid rgba(151,177,225,.2); outline:none; border-radius:10px;
+      background:#0b1428; color:var(--text); padding:11px 12px; font:inherit; font-size:13px;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(92,141,255,.12); }
+    .btn {
+      border:0; border-radius:10px; padding:10px 15px; color:white; font-weight:700; font-size:12px;
+      background:linear-gradient(110deg,#477ff0,#8064e8); transition:.2s;
+    }
+    .btn:hover { filter:brightness(1.12); transform:translateY(-1px); }
+    .btn.secondary { background:#243653; border:1px solid var(--line); }
+    .btn.danger { background:linear-gradient(110deg,#d94e71,#a84e8c); }
+    .row { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+    .result { color:var(--cyan); font-size:14px; font-weight:700; margin-top:13px; overflow-wrap:anywhere; }
+    .auth-wrap { min-height:100vh; display:grid; place-items:center; padding:22px; position:relative; z-index:1; }
+    .auth-card { width:min(100%,420px); border:1px solid var(--line); border-radius:22px; padding:30px; background:rgba(16,26,48,.92); box-shadow:0 25px 90px rgba(0,0,0,.35); backdrop-filter:blur(18px); }
+    .auth-card .brand { padding:0; margin-bottom:25px; }
+    .auth-card h1 { font-size:25px; margin:0 0 8px; }
+    .auth-card > p { color:var(--muted); font-size:12px; line-height:1.6; margin:0 0 20px; }
+    .auth-switch { color:var(--muted); font-size:12px; margin-top:17px; text-align:center; }
+    .link-btn { color:var(--cyan); background:none; border:0; font-weight:700; }
+    .notice { font-size:12px; color:var(--muted); margin-top:12px; min-height:18px; line-height:1.5; }
+    .hidden { display:none !important; }
+    #qrOutput { margin-top:15px; padding:12px; display:inline-block; border-radius:12px; background:white; min-height:0; }
+    #qrOutput:empty { display:none; }
+    .check-row { display:flex; flex-wrap:wrap; gap:14px; margin:12px 0; }
+    .check-row label { display:flex; align-items:center; gap:6px; }
+    .check-row input { width:auto; }
+    .stopwatch { font-size:36px; font-weight:800; letter-spacing:2px; margin:10px 0 18px; font-variant-numeric:tabular-nums; }
+    .profile-box { padding:15px; border:1px solid var(--line); border-radius:12px; color:var(--muted); font-size:12px; line-height:1.8; }
+    footer { color:#617392; font-size:10px; text-align:center; margin-top:35px; }
+    @media(max-width:760px) {
+      .app { display:block; }
+      .sidebar { width:auto; padding:14px 15px; border-right:0; border-bottom:1px solid var(--line); gap:13px; }
+      .sidebar .nav-label, .side-bottom { display:none; }
+      .nav { display:flex; overflow-x:auto; padding-bottom:3px; }
+      .nav button { white-space:nowrap; padding:9px 11px; }
+      main { padding:22px 16px 35px; }
+      .topbar { align-items:flex-start; }
+      .user-chip { padding:6px; }
+      .user-meta { display:none; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; scroll-behavior:auto !important; } }
+  </style>
 </head>
-
 <body>
+<div id="cursorGlow"></div>
 
-<div id="authScreen">
-  <div class="auth-box">
+<section id="authScreen" class="auth-wrap">
+  <div class="auth-card">
     <div class="brand">
       <div class="brand-mark">M</div>
-      <div class="brand-name">Musa<span>Server</span></div>
+      <div><div class="brand-name">MusaServer</div><div class="brand-sub">Texnologiya platforması</div></div>
     </div>
-    <h1>Platformaya xoş gəlmisən</h1>
-    <p class="subtitle">Daxil ol və faydalı rəqəmsal alətlərdən istifadə et.</p>
-    <div id="auth">
-      <h2>Hesab yarat və ya daxil ol</h2>
-      <input id="name" type="text" placeholder="Adın">
-      <input id="email" type="email" placeholder="E-poçt">
-      <input id="password" type="password" placeholder="Şifrə">
-      <button onclick="signUp()">Qeydiyyatdan keç</button>
-      <button class="secondary" onclick="signIn()">Hesaba daxil ol</button>
-    </div>
-    <p id="message"></p>
+    <h1 id="authTitle">Xoş gəlmisən!</h1>
+    <p id="authDescription">Hesabına daxil ol və MusaServer alətlərindən istifadə et.</p>
+    <form id="authForm">
+      <div class="field" id="nameField">
+        <label for="fullName">Ad və soyad</label>
+        <input id="fullName" type="text" placeholder="Məsələn, Musa İbadlı" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="email">E-poçt</label>
+        <input id="email" type="email" placeholder="email@example.com" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">Şifrə</label>
+        <input id="password" type="password" placeholder="Şifrən" required minlength="6" autocomplete="current-password">
+      </div>
+      <button class="btn" id="authSubmit" type="submit" style="width:100%">Qeydiyyatdan keç</button>
+    </form>
+    <div class="auth-switch"><span id="switchText">Artıq hesabın var?</span> <button class="link-btn" id="switchMode" type="button">Daxil ol</button></div>
+    <div class="notice" id="authMessage" role="status"></div>
   </div>
-</div>
+</section>
 
-<div id="appScreen" class="hidden">
+<div id="appScreen" class="app hidden">
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark">M</div>
-      <div class="brand-name">Musa<span>Server</span></div>
+      <div><div class="brand-name">MusaServer</div><div class="brand-sub">Smart tools workspace</div></div>
     </div>
-    <div class="nav-label">MENYU</div>
-    <nav>
-      <button class="nav-btn active" data-page="homePage" onclick="goHome()"><span class="nav-icon">⌂</span> Ana səhifə</button>
-      <button class="nav-btn" onclick="openTool('calculator')"><span class="nav-icon">🧮</span> Kalkulyator</button>
-      <button class="nav-btn" onclick="openTool('stopwatch')"><span class="nav-icon">⏱</span> Saniyəölçən</button>
-      <button class="nav-btn" onclick="openTool('converter')"><span class="nav-icon">⇄</span> Vahid çevirici</button>
-      <button class="nav-btn" onclick="openTool('clock')"><span class="nav-icon">◷</span> Rəqəmsal saat</button>
-      <button class="nav-btn" onclick="showProfile()"><span class="nav-icon">◎</span> Şəxsi kabinet</button>
-    </nav>
-    <div class="sidebar-bottom">
-      <div class="user-mini">
-        <div class="avatar" id="sideAvatar">M</div>
-        <div><strong id="sideName">İstifadəçi</strong><small>Şəxsi hesab</small></div>
-      </div>
-      <button class="nav-btn" onclick="signOut()"><span class="nav-icon">↪</span> Hesabdan çıx</button>
+    <div>
+      <div class="nav-label">İŞ SAHƏSİ</div>
+      <nav class="nav">
+        <button class="active" data-view="home">⌂ &nbsp; İdarə paneli</button>
+        <button data-view="tools">▦ &nbsp; Alətlər</button>
+        <button data-view="profile">◉ &nbsp; Hesabım</button>
+      </nav>
     </div>
+    <div class="side-bottom"><strong>✦ MusaServer</strong><p>Gündəlik işlər üçün sadə və faydalı rəqəmsal alətlər.</p></div>
+    <button class="btn danger" id="logoutBtn">Çıxış et</button>
   </aside>
 
-  <div class="main-area">
-    <header class="topbar">
-      <div class="topbar-title" id="topbarTitle">İdarə paneli</div>
-      <div class="topbar-right"><span id="headerName">İstifadəçi</span><button class="secondary" onclick="signOut()">Çıxış</button></div>
-    </header>
+  <main>
+    <div class="topbar">
+      <div><div class="eyebrow">Şəxsi iş məkanın</div><h1 id="pageTitle">İdarə paneli</h1><div class="subheading">Salam! MusaServer-ə xoş gəlmisən.</div></div>
+      <div class="user-chip"><div class="avatar" id="avatarLetter">M</div><div class="user-meta"><span id="userName">İstifadəçi</span><small id="userEmail"></small></div></div>
+    </div>
 
-    <main>
-      <section id="homePage">
-        <div class="welcome-banner">
-          <div class="eyebrow">Şəxsi iş məkanın</div>
-          <h1>Xoş gəlmisən, <span id="welcomeName">İstifadəçi</span> 👋</h1>
-          <p>MusaServer-də gündəlik işlərini asanlaşdıran rəqəmsal alətlər bir yerdədir. İstədiyin aləti seç və istifadə etməyə başla.</p>
+    <section id="homeView">
+      <div class="hero">
+        <h2>Hər şey bir məkanda. ✨</h2>
+        <p>MusaServer-ə xoş gəlmisən! Burada gündəlik istifadə edə biləcəyin kiçik, sürətli və rahat alətlər toplanıb. İstədiyin aləti seç və istifadə etməyə başla.</p>
+      </div>
+      <div class="section-head"><h2>Populyar alətlər</h2><span>Hazırda 6 alət mövcuddur</span></div>
+      <div class="tool-grid">
+        <article class="tool-card" data-tool="calculator"><div class="tool-icon">🧮</div><h3>Kalkulyator</h3><p>Sadə riyazi hesablamalar apar.</p></article>
+        <article class="tool-card" data-tool="stopwatch"><div class="tool-icon">⏱️</div><h3>Saniyəölçən</h3><p>Vaxtı ölç, başlat və dayandır.</p></article>
+        <article class="tool-card" data-tool="converter"><div class="tool-icon">📏</div><h3>Ölçü çevirici</h3><p>Uzunluq, çəki və temperatur vahidlərini çevir.</p></article>
+        <article class="tool-card" data-tool="clock"><div class="tool-icon">🕒</div><h3>Rəqəmsal saat</h3><p>Cari saatı və tarixi göstər.</p></article>
+        <article class="tool-card" data-tool="qrcode"><div class="tool-icon">▦</div><h3>QR generator</h3><p>Mətn və ya linkdən QR kod yarat.</p></article>
+        <article class="tool-card" data-tool="password"><div class="tool-icon">🔐</div><h3>Şifrə generatoru</h3><p>Təsadüfi və güclü şifrə hazırla.</p></article>
+      </div>
+    </section>
+
+    <section id="toolsView" class="hidden">
+      <div class="section-head"><h2>Bütün alətlər</h2><span>Aləti seçərək aç</span></div>
+      <div class="tool-grid">
+        <article class="tool-card" data-tool="calculator"><div class="tool-icon">🧮</div><h3>Kalkulyator</h3><p>Riyazi hesablamalar.</p></article>
+        <article class="tool-card" data-tool="stopwatch"><div class="tool-icon">⏱️</div><h3>Saniyəölçən</h3><p>Vaxt ölçmə aləti.</p></article>
+        <article class="tool-card" data-tool="converter"><div class="tool-icon">📏</div><h3>Ölçü çevirici</h3><p>Vahidlərin çevrilməsi.</p></article>
+        <article class="tool-card" data-tool="clock"><div class="tool-icon">🕒</div><h3>Rəqəmsal saat</h3><p>Saat və tarix.</p></article>
+        <article class="tool-card" data-tool="qrcode"><div class="tool-icon">▦</div><h3>QR generator</h3><p>QR kod yarat və endir.</p></article>
+        <article class="tool-card" data-tool="password"><div class="tool-icon">🔐</div><h3>Şifrə generatoru</h3><p>Təsadüfi şifrə yarat.</p></article>
+      </div>
+    </section>
+
+    <section id="profileView" class="hidden">
+      <div class="panel show"><h3>Hesab məlumatları</h3><div class="profile-box" id="profileInfo">Məlumatlar yüklənir...</div></div>
+    </section>
+
+    <section id="toolPanel" class="panel">
+      <div class="row" style="justify-content:space-between"><h3 id="toolTitle">Alət</h3><button class="btn secondary" id="closeTool">Bağla ✕</button></div>
+      <div id="calculatorTool" class="hidden">
+        <div class="field"><label for="calcInput">Riyazi ifadə</label><input id="calcInput" placeholder="Məsələn: (25 + 5) * 2"></div>
+        <button class="btn" id="calcBtn">Hesabla</button><div class="result" id="calcResult"></div>
+      </div>
+      <div id="stopwatchTool" class="hidden">
+        <div class="stopwatch" id="stopwatchDisplay">00:00.00</div>
+        <div class="row"><button class="btn" id="startWatch">Başlat</button><button class="btn secondary" id="pauseWatch">Dayandır</button><button class="btn secondary" id="resetWatch">Sıfırla</button></div>
+      </div>
+      <div id="converterTool" class="hidden">
+        <div class="field"><label for="convertType">Çevirmə növü</label><select id="convertType"><option value="length">Uzunluq (metr ↔ kilometr)</option><option value="weight">Çəki (qram ↔ kiloqram)</option><option value="temperature">Temperatur (°C ↔ °F)</option></select></div>
+        <div class="field"><label for="convertValue">Dəyər</label><input id="convertValue" type="number" placeholder="Dəyəri daxil et"></div>
+        <div class="field"><label for="convertDirection">İstiqamət</label><select id="convertDirection"><option value="forward">Birinci vahiddən ikinciyə</option><option value="backward">İkinci vahiddən birinciyə</option></select></div>
+        <button class="btn" id="convertBtn">Çevir</button><div class="result" id="convertResult"></div>
+      </div>
+      <div id="clockTool" class="hidden"><div class="stopwatch" id="clockDisplay">--:--:--</div><div class="result" id="dateDisplay"></div></div>
+      <div id="qrcodeTool" class="hidden">
+        <div class="field"><label for="qrText">Mətn və ya link</label><textarea id="qrText" rows="3" placeholder="https://example.com"></textarea></div>
+        <button class="btn" id="makeQr">QR kod yarat</button>
+        <div id="qrOutput"></div>
+        <div style="margin-top:12px"><button class="btn secondary hidden" id="downloadQr">PNG kimi endir</button></div>
+        <div class="notice" id="qrMessage"></div>
+      </div>
+      <div id="passwordTool" class="hidden">
+        <div class="field"><label for="passLength">Şifrənin uzunluğu: <strong id="lengthLabel">16</strong></label><input id="passLength" type="range" min="8" max="64" value="16"></div>
+        <div class="check-row">
+          <label><input type="checkbox" id="useUpper" checked> Böyük hərflər</label>
+          <label><input type="checkbox" id="useLower" checked> Kiçik hərflər</label>
+          <label><input type="checkbox" id="useNumbers" checked> Rəqəmlər</label>
+          <label><input type="checkbox" id="useSymbols" checked> Simvollar</label>
         </div>
-        <div class="section-heading">
-          <div><h2>Faydalı alətlər</h2><p>İşini asanlaşdıracaq kiçik köməkçilər</p></div>
-          <span class="eyebrow">4 ALƏT</span>
-        </div>
-        <div class="tool-grid">
-          <article class="tool-card"><div class="tool-icon">🧮</div><h3>Kalkulyator</h3><p>Əsas riyazi hesablamaları sürətlə apar.</p><button onclick="openTool('calculator')">Aləti aç →</button></article>
-          <article class="tool-card"><div class="tool-icon">⏱️</div><h3>Saniyəölçən</h3><p>Vaxtı ölç, dayandır və yenidən başlat.</p><button onclick="openTool('stopwatch')">Aləti aç →</button></article>
-          <article class="tool-card"><div class="tool-icon">🔄</div><h3>Vahid çevirici</h3><p>Uzunluq, çəki və temperatur vahidlərini çevir.</p><button onclick="openTool('converter')">Aləti aç →</button></article>
-          <article class="tool-card"><div class="tool-icon">🕒</div><h3>Rəqəmsal saat</h3><p>Hazırkı saatı və tarixi canlı izlə.</p><button onclick="openTool('clock')">Aləti aç →</button></article>
-        </div>
-      </section>
-
-      <section id="calculator" class="panel hidden">
-        <button class="back-button" onclick="goHome()">← Ana səhifə</button>
-        <h2>🧮 Kalkulyator</h2>
-        <input id="num1" type="number" placeholder="Birinci ədəd">
-        <select id="operation"><option value="+">Toplama (+)</option><option value="-">Çıxma (−)</option><option value="*">Vurma (×)</option><option value="/">Bölmə (÷)</option><option value="%">Qalıq (%)</option></select>
-        <input id="num2" type="number" placeholder="İkinci ədəd">
-        <button onclick="calculate()">Hesabla</button>
-        <div id="calcResult" class="result"></div>
-      </section>
-
-      <section id="stopwatch" class="panel hidden">
-        <button class="back-button" onclick="goHome()">← Ana səhifə</button>
-        <h2>⏱️ Saniyəölçən</h2>
-        <div id="stopwatchDisplay" class="clock">00:00:00</div>
-        <div class="panel-actions"><button onclick="startStopwatch()">Başlat</button><button class="secondary" onclick="pauseStopwatch()">Dayandır</button><button class="secondary" onclick="resetStopwatch()">Sıfırla</button></div>
-      </section>
-
-      <section id="converter" class="panel hidden">
-        <button class="back-button" onclick="goHome()">← Ana səhifə</button>
-        <h2>🔄 Vahid çevirici</h2>
-        <label>Kateqoriya</label>
-        <select id="category" onchange="updateUnits()"><option value="length">Uzunluq</option><option value="weight">Çəki</option><option value="temperature">Temperatur</option></select>
-        <input id="convertValue" type="number" placeholder="Dəyəri daxil et">
-        <label>Haradan</label><select id="fromUnit"></select>
-        <label>Haraya</label><select id="toUnit"></select>
-        <button onclick="convertUnit()">Çevir</button>
-        <div id="convertResult" class="result"></div>
-      </section>
-
-      <section id="clock" class="panel hidden">
-        <button class="back-button" onclick="goHome()">← Ana səhifə</button>
-        <h2>🕒 Rəqəmsal saat</h2>
-        <div id="clockDisplay" class="clock">00:00:00</div>
-        <p id="dateDisplay" class="date-text"></p>
-      </section>
-
-      <section id="profile" class="panel hidden">
-        <button class="back-button" onclick="goHome()">← Ana səhifə</button>
-        <h2>👤 Şəxsi kabinet</h2>
-        <div class="profile-info"><p id="profileName"></p><p id="profileEmail"></p><p id="profileId"></p><p id="profileDate"></p></div>
-      </section>
-    </main>
-    <footer>© 2026 MusaServer · Musa İbadlı</footer>
-  </div>
+        <button class="btn" id="makePassword">Şifrə yarat</button>
+        <div class="field"><label for="passwordOutput">Hazırlanmış şifrə</label><input id="passwordOutput" readonly placeholder="Burada görünəcək"></div>
+        <button class="btn secondary" id="copyPassword">Kopyala</button>
+        <div class="notice" id="passwordMessage">Şifrə brauzerində yaradılır və serverə göndərilmir.</div>
+      </div>
+    </section>
+    <footer>© 2026 MusaServer · Sadə alətlər, böyük ideyalar.</footer>
+  </main>
 </div>
 
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+<script>
+  // Supabase bağlantısı — yalnız frontend üçün publishable key.
+  const SUPABASE_URL = 'https://mqjgttizhdqwuladftpv.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_9HsUFCXFLCDbCrrd19_V6g_XhElkEpv';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_URL = 'https://mqjgttizhdqwuladftpv.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_9HsUFCXFLCDbCrrd19_V6g_XhElkEpv';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+  const authScreen = document.getElementById('authScreen');
+  const appScreen = document.getElementById('appScreen');
+  const authForm = document.getElementById('authForm');
+  const authMessage = document.getElementById('authMessage');
+  let isLogin = false;
+  let currentUser = null;
 
-const authScreen = document.getElementById('authScreen');
-const appScreen = document.getElementById('appScreen');
-const message = document.getElementById('message');
-let currentUser = null;
+  function setAuthMode(login) {
+    isLogin = login;
+    document.getElementById('authTitle').textContent = login ? 'Yenidən xoş gəlmisən!' : 'Hesab yarat';
+    document.getElementById('authDescription').textContent = login ? 'Hesabına daxil olaraq alətlərdən istifadə et.' : 'MusaServer-də öz hesabını yarat.';
+    document.getElementById('authSubmit').textContent = login ? 'Daxil ol' : 'Qeydiyyatdan keç';
+    document.getElementById('switchText').textContent = login ? 'Hesabın yoxdur?' : 'Artıq hesabın var?';
+    document.getElementById('switchMode').textContent = login ? 'Qeydiyyat' : 'Daxil ol';
+    document.getElementById('nameField').classList.toggle('hidden', login);
+    document.getElementById('password').autocomplete = login ? 'current-password' : 'new-password';
+    authMessage.textContent = '';
+  }
+  document.getElementById('switchMode').addEventListener('click', () => setAuthMode(!isLogin));
+  setAuthMode(false);
 
-function showMessage(text) { message.textContent = text; }
-
-window.signUp = async function() {
-    const name = document.getElementById('name').value.trim();
+  authForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
-    if (!name || !email || !password) return showMessage('Bütün xanaları doldur!');
-    if (password.length < 6) return showMessage('Şifrə ən azı 6 simvol olmalıdır.');
-    showMessage('Hesab yaradılır...');
-    const { data, error } = await supabase.auth.signUp({
-        email, password, options: { data: { full_name: name } }
-    });
-    if (error) return showMessage('Xəta: ' + error.message);
-    if (data.session) {
-        showMessage('Qeydiyyat uğurludur!');
-        await showAccount(data.user);
-    } else {
-        showMessage('Hesab yaradıldı. E-poçt təsdiqi tələb oluna bilər.');
+    const fullName = document.getElementById('fullName').value.trim();
+    const submit = document.getElementById('authSubmit');
+    submit.disabled = true;
+    authMessage.textContent = 'Zəhmət olmasa gözlə...';
+    try {
+      let result;
+      if (isLogin) {
+        result = await supabaseClient.auth.signInWithPassword({ email, password });
+      } else {
+        if (!fullName) throw new Error('Ad və soyadını daxil et.');
+        result = await supabaseClient.auth.signUp({
+          email, password, options: { data: { full_name: fullName } }
+        });
+      }
+      if (result.error) throw result.error;
+      if (result.data.session) {
+        await showApp(result.data.user);
+      } else if (!isLogin) {
+        authMessage.textContent = 'Qeydiyyat tamamlandı. İndi daxil ol.';
+        setAuthMode(true);
+      }
+    } catch (error) {
+      authMessage.textContent = error.message || 'Xəta baş verdi.';
+    } finally {
+      submit.disabled = false;
     }
-};
+  });
 
-window.signIn = async function() {
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    if (!email || !password) return showMessage('E-poçt və şifrəni yaz!');
-    showMessage('Hesaba daxil olunur...');
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return showMessage('Xəta: ' + error.message);
-    await showAccount(data.user);
-};
-
-async function showAccount(user) {
-    if (!user) return;
+  async function showApp(user) {
     currentUser = user;
     authScreen.classList.add('hidden');
     appScreen.classList.remove('hidden');
-
-    const name = user.user_metadata?.full_name || 'İstifadəçi';
-    document.getElementById('headerName').textContent = name;
-    document.getElementById('welcomeName').textContent = name;
-    document.getElementById('sideName').textContent = name;
-    document.getElementById('sideAvatar').textContent = name.charAt(0).toUpperCase();
-    document.getElementById('profileName').textContent = 'Ad: ' + name;
-    document.getElementById('profileEmail').textContent = 'E-poçt: ' + user.email;
-    document.getElementById('profileId').textContent = 'İstifadəçi ID: ' + user.id;
-    document.getElementById('profileDate').textContent = 'Profil tarixi: yüklənir...';
-    goHome();
-
-    const { data, error } = await supabase.from('profiles')
+    const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'İstifadəçi';
+    document.getElementById('userName').textContent = name;
+    document.getElementById('userEmail').textContent = user.email || '';
+    document.getElementById('avatarLetter').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('profileInfo').innerHTML =
+      `<strong>Ad:</strong> ${escapeHtml(name)}<br><strong>E-poçt:</strong> ${escapeHtml(user.email || '')}<br><strong>İstifadəçi ID:</strong> ${escapeHtml(user.id)}`;
+    try {
+      const { data, error } = await supabaseClient.from('profiles')
         .select('created_at, full_name').eq('id', user.id).maybeSingle();
-
-    if (error) {
-        document.getElementById('profileDate').textContent = 'Profil tarixi əldə edilə bilmədi.';
-        console.error(error);
-        return;
-    }
-    if (data) {
-        document.getElementById('profileName').textContent = 'Ad: ' + (data.full_name || name);
-        if (data.created_at) {
-            document.getElementById('profileDate').textContent =
-                'Profil tarixi: ' + new Date(data.created_at).toLocaleDateString('az-AZ');
-        }
-    } else {
-        document.getElementById('profileDate').textContent = 'Profil məlumatı tapılmadı.';
-    }
-}
-
-const pages = ['homePage', 'calculator', 'stopwatch', 'converter', 'clock', 'profile'];
-const pageTitles = {
-    homePage: 'İdarə paneli', calculator: 'Kalkulyator',
-    stopwatch: 'Saniyəölçən', converter: 'Vahid çevirici',
-    clock: 'Rəqəmsal saat', profile: 'Şəxsi kabinet'
-};
-function hideAllPages() {
-    pages.forEach(id => document.getElementById(id).classList.add('hidden'));
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-}
-function showPage(id) {
-    if (!currentUser) return;
-    hideAllPages();
-    document.getElementById(id).classList.remove('hidden');
-    document.getElementById('topbarTitle').textContent = pageTitles[id] || 'MusaServer';
-    const active = document.querySelector(`.nav-btn[onclick*="${id}"]`);
-    if (active) active.classList.add('active');
-}
-window.goHome = () => showPage('homePage');
-window.openTool = id => showPage(id);
-window.showProfile = () => showPage('profile');
-
-window.calculate = function() {
-    const aText = document.getElementById('num1').value;
-    const bText = document.getElementById('num2').value;
-    const out = document.getElementById('calcResult');
-    if (aText === '' || bText === '') { out.textContent = 'Hər iki ədədi daxil et.'; return; }
-    const a = Number(aText), b = Number(bText);
-    const op = document.getElementById('operation').value;
-    if ((op === '/' || op === '%') && b === 0) { out.textContent = 'Sıfıra bölmək mümkün deyil.'; return; }
-    const result = op === '+' ? a + b : op === '-' ? a - b :
-        op === '*' ? a * b : op === '/' ? a / b : a % b;
-    out.textContent = 'Nəticə: ' + result;
-};
-
-let elapsed = 0, stopwatchInterval = null, stopwatchStart = 0;
-function formatTime(ms) {
-    const seconds = Math.floor(ms / 1000);
-    return [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
-        .map(n => String(n).padStart(2, '0')).join(':');
-}
-function updateStopwatch() { document.getElementById('stopwatchDisplay').textContent = formatTime(elapsed); }
-window.startStopwatch = function() {
-    if (stopwatchInterval !== null) return;
-    stopwatchStart = Date.now() - elapsed;
-    stopwatchInterval = setInterval(() => { elapsed = Date.now() - stopwatchStart; updateStopwatch(); }, 50);
-};
-window.pauseStopwatch = function() { clearInterval(stopwatchInterval); stopwatchInterval = null; };
-window.resetStopwatch = function() {
-    clearInterval(stopwatchInterval); stopwatchInterval = null; elapsed = 0; updateStopwatch();
-};
-
-const units = {
-    length: {'Millimetr (mm)': 0.001, 'Santimetr (cm)': 0.01, 'Metr (m)': 1, 'Kilometr (km)': 1000},
-    weight: {'Milligram (mg)': 0.000001, 'Qram (g)': 0.001, 'Kiloqram (kg)': 1, 'Ton (t)': 1000}
-};
-window.updateUnits = function() {
-    const category = document.getElementById('category').value;
-    const from = document.getElementById('fromUnit'), to = document.getElementById('toUnit');
-    from.innerHTML = ''; to.innerHTML = '';
-    const names = category === 'temperature'
-        ? ['Selsi (°C)', 'Farenheit (°F)', 'Kelvin (K)'] : Object.keys(units[category]);
-    names.forEach(name => { from.add(new Option(name, name)); to.add(new Option(name, name)); });
-    if (names.length > 1) to.selectedIndex = 1;
-    document.getElementById('convertResult').textContent = '';
-};
-window.convertUnit = function() {
-    const category = document.getElementById('category').value;
-    const raw = document.getElementById('convertValue').value;
-    const value = Number(raw), from = document.getElementById('fromUnit').value;
-    const to = document.getElementById('toUnit').value;
-    const out = document.getElementById('convertResult');
-    if (raw.trim() === '' || !Number.isFinite(value)) { out.textContent = 'Düzgün ədəd daxil et.'; return; }
-    let result;
-    if (category === 'temperature') {
-        const c = from === 'Selsi (°C)' ? value :
-            from === 'Farenheit (°F)' ? (value - 32) * 5 / 9 : value - 273.15;
-        result = to === 'Selsi (°C)' ? c :
-            to === 'Farenheit (°F)' ? c * 9 / 5 + 32 : c + 273.15;
-    } else {
-        result = value * units[category][from] / units[category][to];
-    }
-    out.textContent = 'Nəticə: ' + Number(result.toFixed(6));
-};
-
-function updateClock() {
-    const now = new Date();
-    document.getElementById('clockDisplay').textContent = now.toLocaleTimeString('az-AZ');
-    document.getElementById('dateDisplay').textContent = now.toLocaleDateString('az-AZ', {
-        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-    });
-}
-updateClock();
-setInterval(updateClock, 1000);
-updateUnits();
-
-window.signOut = async function() {
-    const { error } = await supabase.auth.signOut();
-    if (error) { alert('Xəta: ' + error.message); return; }
+      if (!error && data) {
+        const created = data.created_at ? new Date(data.created_at).toLocaleDateString('az-AZ') : 'Məlumat yoxdur';
+        document.getElementById('profileInfo').innerHTML =
+          `<strong>Ad:</strong> ${escapeHtml(data.full_name || name)}<br><strong>E-poçt:</strong> ${escapeHtml(user.email || '')}<br><strong>Qeydiyyat tarixi:</strong> ${created}`;
+      }
+    } catch (e) { console.warn('Profil məlumatı oxunmadı:', e); }
+  }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) { alert(error.message); return; }
     currentUser = null;
     appScreen.classList.add('hidden');
     authScreen.classList.remove('hidden');
-    document.getElementById('name').value = '';
-    document.getElementById('email').value = '';
-    document.getElementById('password').value = '';
-    showMessage('Hesabdan çıxış edildi.');
-};
+    authForm.reset();
+    setAuthMode(true);
+    closeTool();
+    showView('home');
+  });
 
-async function checkSession() {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) { showMessage('Sessiya yoxlanarkən xəta baş verdi.'); return; }
-    if (data.session) await showAccount(data.session.user);
-}
-checkSession();
+  supabaseClient.auth.getSession().then(({ data }) => {
+    if (data.session?.user) showApp(data.session.user);
+  });
 
-supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') {
-        currentUser = null;
-        appScreen.classList.add('hidden');
-        authScreen.classList.remove('hidden');
+  // Bölmələr arasında keçid
+  function showView(view) {
+    ['home','tools','profile'].forEach(v => document.getElementById(v+'View').classList.toggle('hidden', v !== view));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    document.getElementById('pageTitle').textContent = view === 'home' ? 'İdarə paneli' : view === 'tools' ? 'Alətlər' : 'Hesabım';
+    closeTool();
+  }
+  document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+  document.querySelectorAll('.tool-card').forEach(card => card.addEventListener('click', () => openTool(card.dataset.tool)));
+
+  const toolNames = {
+    calculator:'Kalkulyator', stopwatch:'Saniyəölçən', converter:'Ölçü çevirici',
+    clock:'Rəqəmsal saat', qrcode:'QR kod generatoru', password:'Şifrə generatoru'
+  };
+  function openTool(name) {
+    document.getElementById('toolPanel').classList.add('show');
+    document.getElementById('toolTitle').textContent = toolNames[name];
+    ['calculator','stopwatch','converter','clock','qrcode','password'].forEach(t =>
+      document.getElementById(t+'Tool').classList.toggle('hidden', t !== name));
+    document.getElementById('toolPanel').scrollIntoView({ behavior:'smooth', block:'start' });
+    if (name === 'clock') updateClock();
+  }
+  function closeTool() {
+    document.getElementById('toolPanel').classList.remove('show');
+    ['calculator','stopwatch','converter','clock','qrcode','password'].forEach(t => document.getElementById(t+'Tool').classList.add('hidden'));
+  }
+  document.getElementById('closeTool').addEventListener('click', closeTool);
+
+  // Təhlükəsiz sadə kalkulyator: yalnız rəqəmlər və riyazi operatorlar.
+  document.getElementById('calcBtn').addEventListener('click', () => {
+    const expression = document.getElementById('calcInput').value.trim();
+    const result = document.getElementById('calcResult');
+    if (!expression || !/^[0-9+\-*/().%\s]+$/.test(expression)) {
+      result.textContent = 'Düzgün riyazi ifadə daxil et.'; return;
     }
-});
+    try {
+      const value = Function('"use strict"; return (' + expression + ')')();
+      result.textContent = Number.isFinite(value) ? '= ' + value : 'Nəticə hesablana bilmədi.';
+    } catch { result.textContent = 'İfadəni yoxla.'; }
+  });
+
+  // Saniyəölçən
+  let watchStart = 0, watchElapsed = 0, watchInterval = null;
+  function renderWatch() {
+    const total = watchElapsed + (watchInterval ? Date.now() - watchStart : 0);
+    const mins = Math.floor(total / 60000);
+    const secs = Math.floor(total / 1000) % 60;
+    const centis = Math.floor(total / 10) % 100;
+    document.getElementById('stopwatchDisplay').textContent =
+      `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}.${String(centis).padStart(2,'0')}`;
+  }
+  document.getElementById('startWatch').addEventListener('click', () => {
+    if (watchInterval) return;
+    watchStart = Date.now();
+    watchInterval = setInterval(renderWatch, 30);
+  });
+  document.getElementById('pauseWatch').addEventListener('click', () => {
+    if (!watchInterval) return;
+    watchElapsed += Date.now() - watchStart;
+    clearInterval(watchInterval); watchInterval = null; renderWatch();
+  });
+  document.getElementById('resetWatch').addEventListener('click', () => {
+    clearInterval(watchInterval); watchInterval = null; watchElapsed = 0; renderWatch();
+  });
+
+  // Ölçü vahidi çevirici
+  document.getElementById('convertBtn').addEventListener('click', () => {
+    const type = document.getElementById('convertType').value;
+    const value = Number(document.getElementById('convertValue').value);
+    const backward = document.getElementById('convertDirection').value === 'backward';
+    const out = document.getElementById('convertResult');
+    if (!Number.isFinite(value)) { out.textContent = 'Əvvəlcə düzgün rəqəm daxil et.'; return; }
+    let result;
+    if (type === 'length') result = backward ? value * 1000 : value / 1000;
+    else if (type === 'weight') result = backward ? value * 1000 : value / 1000;
+    else result = backward ? (value - 32) * 5 / 9 : (value * 9 / 5) + 32;
+    out.textContent = '= ' + Number(result.toFixed(6)) + (type === 'temperature' ? (backward ? ' °C' : ' °F') : type === 'length' ? (backward ? ' m' : ' km') : (backward ? ' g' : ' kg'));
+  });
+
+  // Rəqəmsal saat
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clockDisplay').textContent = now.toLocaleTimeString('az-AZ');
+    document.getElementById('dateDisplay').textContent = now.toLocaleDateString('az-AZ', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  }
+  setInterval(() => { if (!document.getElementById('clockTool').classList.contains('hidden')) updateClock(); }, 1000);
+
+  // QR kod yaratmaq və PNG endirmək
+  let qrInstance = null;
+  document.getElementById('makeQr').addEventListener('click', () => {
+    const value = document.getElementById('qrText').value.trim();
+    const output = document.getElementById('qrOutput');
+    const message = document.getElementById('qrMessage');
+    const download = document.getElementById('downloadQr');
+    output.innerHTML = ''; download.classList.add('hidden');
+    if (!value) { message.textContent = 'Əvvəlcə mətn və ya link daxil et.'; return; }
+    if (typeof QRCode === 'undefined') { message.textContent = 'QR kitabxanası yüklənmədi. İnternet bağlantısını yoxla.'; return; }
+    qrInstance = new QRCode(output, { text:value, width:220, height:220, colorDark:'#101827', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.H });
+    message.textContent = 'QR kod hazırdır.';
+    download.classList.remove('hidden');
+  });
+  document.getElementById('downloadQr').addEventListener('click', () => {
+    const output = document.getElementById('qrOutput');
+    const canvas = output.querySelector('canvas');
+    const img = output.querySelector('img');
+    const url = canvas ? canvas.toDataURL('image/png') : img?.src;
+    if (!url) return;
+    const a = document.createElement('a'); a.href = url; a.download = 'musaserver-qr.png'; a.click();
+  });
+
+  // Şifrə generatoru — şifrə yalnız bu cihazda yaradılır.
+  const passLength = document.getElementById('passLength');
+  passLength.addEventListener('input', () => document.getElementById('lengthLabel').textContent = passLength.value);
+  document.getElementById('makePassword').addEventListener('click', () => {
+    let chars = '';
+    if (document.getElementById('useUpper').checked) chars += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    if (document.getElementById('useLower').checked) chars += 'abcdefghijkmnopqrstuvwxyz';
+    if (document.getElementById('useNumbers').checked) chars += '23456789';
+    if (document.getElementById('useSymbols').checked) chars += '!@#$%^&*()-_=+[]{}?';
+    const message = document.getElementById('passwordMessage');
+    if (!chars) { message.textContent = 'Ən azı bir simvol növü seç.'; return; }
+    const random = new Uint32Array(Number(passLength.value));
+    crypto.getRandomValues(random);
+    let password = '';
+    for (const n of random) password += chars[n % chars.length];
+    document.getElementById('passwordOutput').value = password;
+    message.textContent = 'Şifrə yaradıldı. Serverə göndərilmir.';
+  });
+  document.getElementById('copyPassword').addEventListener('click', async () => {
+    const value = document.getElementById('passwordOutput').value;
+    const message = document.getElementById('passwordMessage');
+    if (!value) { message.textContent = 'Əvvəlcə şifrə yarat.'; return; }
+    try { await navigator.clipboard.writeText(value); message.textContent = 'Şifrə kopyalandı.'; }
+    catch { message.textContent = 'Avtomatik kopyalama mümkün olmadı; şifrəni seçib kopyala.'; }
+  });
+
+  // Mouse hərəkət etdikcə arxasında rəngli işıq yaranır və rəngi dəyişir.
+  const glow = document.getElementById('cursorGlow');
+  let glowHue = 185;
+  let lastHueChange = 0;
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    glow.style.left = event.clientX + 'px';
+    glow.style.top = event.clientY + 'px';
+    glow.style.opacity = '1';
+    const now = Date.now();
+    if (now - lastHueChange > 90) {
+      glowHue = (glowHue + 9) % 360;
+      glow.style.background = `radial-gradient(circle, hsla(${glowHue}, 95%, 65%, .23) 0%, hsla(${(glowHue+65)%360}, 90%, 60%, .12) 38%, transparent 72%)`;
+      lastHueChange = now;
+    }
+  });
+  window.addEventListener('pointerleave', () => glow.style.opacity = '0');
 </script>
 </body>
 </html>
 '''
 path = Path("/mnt/data/MusaServer_index.html")
 path.write_text(html, encoding="utf-8")
-print(f"Created: {path} ({path.stat().st_size} bytes)")
+print(f"Fayl hazırdır: {path} ({path.stat().st_size:,} bayt)")
