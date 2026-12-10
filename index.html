@@ -4,10 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="7u3iUO6EolVclXEfUg8fecIvtfAuxuKPcfNKqTJG65o">
-  <meta name="description" content="MusaServer — faydalı onlayn alətlər və texnologiya platforması.">
+  <meta name="description" content="MusaLab — kalkulyator, QR kod generatoru, ölçü çevirici, rəqəm tapmacası, şəkil formatı çeviricisi və bilik oyunu kimi pulsuz onlayn alətləri bir yerdə təqdim edən şəxsi texnologiya laboratoriyasıdır.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://musaibadli111-art.github.io/MusaServer/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MusaLab — Şəxsi Texnologiya Laboratoriyası">
+  <meta property="og:description" content="Gündəlik rəqəmsal işlər, faydalı onlayn alətlər və texnologiya təcrübələri üçün MusaLab.">
+  <meta property="og:url" content="https://musaibadli111-art.github.io/MusaServer/">
   <meta name="author" content="Musa İbadlı">
   <meta name="theme-color" content="#080d1b">
-  <title>MusaServer | Texnologiya Platforması</title>
+  <title>MusaLab — Şəxsi Texnologiya Laboratoriyası</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "MusaLab",
+    "alternateName": "MusaServer",
+    "url": "https://musaibadli111-art.github.io/MusaServer/",
+    "description": "Pulsuz onlayn alətlər və şəxsi texnologiya laboratoriyası."
+  }
+  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -179,6 +195,13 @@
     .quiz-option.wrong { border-color:#ef6b78; background:rgba(239,107,120,.12); }
     .quiz-feedback { min-height:24px; color:var(--muted); font-size:12px; margin:10px 0; }
     .image-preview { display:block; max-width:min(100%,420px); max-height:280px; object-fit:contain; margin:14px 0; border-radius:12px; }
+    .public-info { width:min(100%,760px); margin:30px auto 0; padding:0 4px 30px; }
+    .public-info-inner { border:1px solid var(--line); border-radius:18px; padding:clamp(20px,4vw,30px); background:rgba(16,26,48,.72); }
+    .public-info h2 { font-size:clamp(20px,3vw,27px); margin:8px 0 12px; }
+    .public-info h3 { font-size:15px; margin:22px 0 8px; color:#dce8ff; }
+    .public-info h4 { font-size:12px; margin:0 0 5px; color:#e6efff; }
+    .public-info p { color:#aebedb; font-size:12px; line-height:1.75; margin:0 0 10px; }
+    .info-faq { border-top:1px solid var(--line); padding:12px 0 2px; }
   </style>
 </head>
 <body>
@@ -188,10 +211,10 @@
   <div class="auth-card">
     <div class="brand">
       <div class="brand-mark">M</div>
-      <div><div class="brand-name">MusaServer</div><div class="brand-sub">Texnologiya platforması</div></div>
+      <div><div class="brand-name">MusaLab</div><div class="brand-sub">Şəxsi texnologiya laboratoriyası</div></div>
     </div>
     <h1 id="authTitle">Xoş gəlmisən!</h1>
-    <p id="authDescription">Hesabına daxil ol və MusaServer alətlərindən istifadə et.</p>
+    <p id="authDescription">Hesabına daxil ol və MusaLab-ın rəqəmsal alətlərindən istifadə et.</p>
     <form id="authForm">
       <div class="field" id="nameField">
         <label for="fullName">Ad və soyad</label>
@@ -210,13 +233,29 @@
     <div class="auth-switch"><span id="switchText">Artıq hesabın var?</span> <button class="link-btn" id="switchMode" type="button">Daxil ol</button></div>
     <div class="notice" id="authMessage" role="status"></div>
   </div>
+  <section class="public-info" aria-labelledby="about-title">
+    <div class="public-info-inner">
+      <p class="eyebrow">MUSALAB HAQQINDA</p>
+      <h2 id="about-title">MusaLab — şəxsi texnologiya laboratoriyası</h2>
+      <p>MusaLab gündəlik rəqəmsal işləri asanlaşdırmaq, yeni ideyaları sınamaq və texnologiyanı öyrənmək üçün yaradılmış onlayn platformadır. Layihə əvvəl MusaServer adı ilə tanınırdı və eyni GitHub Pages ünvanında fəaliyyət göstərir.</p>
+      <h3>Pulsuz onlayn alətlər</h3>
+      <p>Platformada riyazi hesablamalar üçün kalkulyator, vaxtı ölçmək üçün saniyəölçən, uzunluq, çəki və temperatur vahidlərini çevirmək üçün ölçü çevirici, rəqəmsal saat, QR kod generatoru və təsadüfi şifrə generatoru mövcuddur.</p>
+      <p>İstirahət və öyrənmə üçün rəqəm puzzle oyunu və müxtəlif mövzularda suallardan ibarət bilik oyunu da təqdim olunur. Şəkil çevirici isə şəkilləri PNG, JPG və WebP formatlarına çevirməyə kömək edir.</p>
+      <h3>Texnologiya və öyrənmə</h3>
+      <p>MusaLab-ın məqsədi sadə veb alətlərini bir məkanda toplamaqla yanaşı, proqramlaşdırma, rəqəmsal yaradıcılıq və texnologiya ilə eksperiment aparmaq üçün inkişaf edə bilən şəxsi layihə yaratmaqdır.</p>
+      <h3>Tez-tez verilən suallar</h3>
+      <div class="info-faq"><h4>MusaLab nədir?</h4><p>MusaLab faydalı onlayn alətləri və texnologiya təcrübələrini bir araya gətirən şəxsi rəqəmsal platformadır.</p></div>
+      <div class="info-faq"><h4>MusaLab-dan necə istifadə etmək olar?</h4><p>Hesab yaratdıqdan və ya hesabınıza daxil olduqdan sonra idarə panelindən istədiyiniz aləti seçə bilərsiniz.</p></div>
+      <div class="info-faq"><h4>MusaLab-da hansı alətlər var?</h4><p>Kalkulyator, saniyəölçən, ölçü çevirici, rəqəmsal saat, QR generatoru, şifrə generatoru, rəqəm puzzle, şəkil çevirici və bilik oyunu.</p></div>
+    </div>
+  </section>
 </section>
 
 <div id="appScreen" class="app hidden">
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark">M</div>
-      <div><div class="brand-name">MusaServer</div><div class="brand-sub">Smart tools workspace</div></div>
+      <div><div class="brand-name">MusaLab</div><div class="brand-sub">Personal tech lab</div></div>
     </div>
     <div>
       <div class="nav-label">İŞ SAHƏSİ</div>
@@ -226,20 +265,20 @@
         <button data-view="profile">◉ &nbsp; Hesabım</button>
       </nav>
     </div>
-    <div class="side-bottom"><strong>✦ MusaServer</strong><p>Gündəlik işlər üçün sadə və faydalı rəqəmsal alətlər.</p></div>
+    <div class="side-bottom"><strong>✦ MusaLab</strong><p>Gündəlik işlər, yaradıcılıq və texnologiya təcrübələri üçün şəxsi laboratoriya.</p></div>
     <button class="btn danger" id="logoutBtn">Çıxış et</button>
   </aside>
 
   <main>
     <div class="topbar">
-      <div><div class="eyebrow">Şəxsi iş məkanın</div><h1 id="pageTitle">İdarə paneli</h1><div class="subheading">Salam! MusaServer-ə xoş gəlmisən.</div></div>
+      <div><div class="eyebrow">Şəxsi iş məkanın</div><h1 id="pageTitle">İdarə paneli</h1><div class="subheading">Salam! MusaLab-a xoş gəlmisən.</div></div>
       <div class="user-chip"><div class="avatar" id="avatarLetter">M</div><div class="user-meta"><span id="userName">İstifadəçi</span><small id="userEmail"></small></div></div>
     </div>
 
     <section id="homeView">
       <div class="hero">
         <h2>Hər şey bir məkanda. ✨</h2>
-        <p>MusaServer-ə xoş gəlmisən! Burada gündəlik istifadə edə biləcəyin kiçik, sürətli və rahat alətlər toplanıb. İstədiyin aləti seç və istifadə etməyə başla.</p>
+        <p>MusaLab-a xoş gəlmisən! Burada gündəlik istifadə edə biləcəyin kiçik, sürətli və rahat rəqəmsal alətlər, yaradıcı təcrübələr və texnologiya layihələri bir araya gəlir. İstədiyin aləti seç və istifadə etməyə başla.</p>
       </div>
       <div class="section-head"><h2>Populyar alətlər</h2><span>Hazırda 9 alət mövcuddur</span></div>
       <div class="tool-grid">
